@@ -89,7 +89,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <div className="text-center text-sm text-[var(--primary)]">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <a href="/signup" className="text-[var(--accent)] hover:underline">
             Sign up
           </a>

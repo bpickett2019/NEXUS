@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Plus, Search, Play, Edit, Trash2, MoreVertical } from "lucide-react"
+import { Plus, Search, Play, Edit, Trash2 } from "lucide-react"
 import { useState } from "react"
 
 /**

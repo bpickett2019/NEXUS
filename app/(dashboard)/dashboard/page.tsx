@@ -14,7 +14,7 @@ export default function DashboardPage() {
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="mt-1 text-sm text-[var(--primary)]">
-          Welcome back! Here's what's happening with your agents.
+          Welcome back! Here&apos;s what&apos;s happening with your agents.
         </p>
       </div>
 
