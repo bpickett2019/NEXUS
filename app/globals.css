@@ -1,26 +1,80 @@
 @import "tailwindcss";
 
+/**
+ * Salesforce-Inspired Design System
+ * Proven enterprise palette that users trust
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f3f3f3;      /* Salesforce light gray background */
+  --foreground: #3e3e3c;      /* Dark charcoal (softer than black) */
+
+  /* Salesforce-inspired color palette - refined */
+  --primary: #706e6b;         /* Medium gray - secondary text */
+  --accent: #0176d3;          /* Salesforce blue (their signature color) */
+  --accent-dark: #014486;     /* Salesforce dark blue */
+  --success: #2e844a;         /* Salesforce green */
+  --warning: #fe9339;         /* Salesforce orange */
+  --error: #ea001e;           /* Salesforce red */
+  --muted: #f3f3f3;           /* Light gray - same as background */
+  --border: #dddbda;          /* Salesforce border gray */
+
+  /* Depth and surfaces (Salesforce pattern) */
+  --card-bg: #fafaf9;         /* Cream/off-white cards (softer than pure white) */
+  --sidebar-bg: #16325c;      /* Salesforce classic dark blue sidebar */
+  --hover-bg: #f3f2f2;        /* Subtle gray hover */
+  --table-header: #f4f3f2;    /* Slightly darker than card bg */
+
+  /* Spacing */
+  --radius: 0.25rem;          /* Salesforce uses minimal radius */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-accent-dark: var(--accent-dark);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-card-bg: var(--card-bg);
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-hover-bg: var(--hover-bg);
+  --color-table-header: var(--table-header);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
+/* Disabled dark mode - using Salesforce light theme always */
+/* @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
   }
-}
+} */
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Enterprise-focused base styles */
+* {
+  box-sizing: border-box;
+}
+
+/* Remove default margins */
+h1, h2, h3, h4, h5, h6, p {
+  margin: 0;
+}
+
+/* Smooth focus states */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
