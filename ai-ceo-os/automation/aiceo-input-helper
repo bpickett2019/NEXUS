@@ -1,0 +1,35 @@
+#!/bin/bash
+# AI CEO OS - Input Automation Helper Script
+# Story 003: Task 3.2 - Wrapper for ydotool input injection
+
+set -euo pipefail
+
+# Usage: aiceo-input-helper <command>
+# Commands: type <text>, click <x> <y>, rightclick <x> <y>
+
+case "$1" in
+  type)
+    shift
+    ydotool type "$@"
+    ;;
+  click)
+    ydotool click --button=1 "$2" "$3"
+    ;;
+  rightclick)
+    ydotool click --button=3 "$2" "$3"
+    ;;
+  *)
+    echo "Usage: $0 {type|click|rightclick} [args]"
+    echo ""
+    echo "Commands:"
+    echo "  type <text>           - Inject keyboard text"
+    echo "  click <x> <y>         - Perform left-click at coordinates"
+    echo "  rightclick <x> <y>    - Perform right-click at coordinates"
+    echo ""
+    echo "Examples:"
+    echo "  $0 type \"Hello World\""
+    echo "  $0 click 960 540"
+    echo "  $0 rightclick 500 300"
+    exit 1
+    ;;
+esac

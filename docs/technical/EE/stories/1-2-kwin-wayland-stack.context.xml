@@ -1,0 +1,266 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>001</epicId>
+    <storyId>002</storyId>
+    <title>KWin + Wayland Stack</title>
+    <status>drafted</status>
+    <generatedAt>2025-11-13</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/bp/AI CEO/docs/technical/EE/stories/002-kwin-wayland-stack.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>an AI agent runtime environment</asA>
+    <iWant>a Wayland desktop environment with KWin compositor and Plasma Desktop</iWant>
+    <soThat>agents can control graphical applications in a modern, secure environment with better security than X11</soThat>
+    <tasks>
+      <task id="1" ac="AC-002-01, AC-002-02, AC-002-03">
+        <description>Install KWin and Plasma Desktop packages</description>
+        <subtask id="1.1">Install plasma-desktop, kwin, sddm via apt</subtask>
+        <subtask id="1.2">Install xwayland for X11 app compatibility (AC-002-04)</subtask>
+        <subtask id="1.3">Verify package installation and dependencies resolved</subtask>
+      </task>
+      <task id="2" ac="AC-002-02">
+        <description>Configure SDDM auto-login</description>
+        <subtask id="2.1">Edit /etc/sddm.conf to enable auto-login for user 'aiceo'</subtask>
+        <subtask id="2.2">Set Wayland session as default (Session=plasma.desktop)</subtask>
+        <subtask id="2.3">Enable sddm.service via systemd</subtask>
+      </task>
+      <task id="3" ac="AC-002-01, AC-002-05">
+        <description>Configure Wayland session and KWin</description>
+        <subtask id="3.1">Create/edit plasma-workspace session config</subtask>
+        <subtask id="3.2">Disable screensaver and power management (keep screen always on)</subtask>
+        <subtask id="3.3">Set $WAYLAND_DISPLAY environment variable verification script</subtask>
+      </task>
+      <task id="4" ac="AC-002-01, AC-002-03, AC-002-04">
+        <description>Test Wayland session startup and GUI app rendering</description>
+        <subtask id="4.1">Reboot system and verify auto-login to Plasma Desktop</subtask>
+        <subtask id="4.2">Verify `ps aux | grep kwin_wayland` shows active compositor</subtask>
+        <subtask id="4.3">Launch konsole and verify it renders correctly</subtask>
+        <subtask id="4.4">Verify XWayland process running for legacy app support</subtask>
+        <subtask id="4.5">Test that screen stays active (no blanking after 10 minutes idle)</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-002-01">
+      <description>Wayland compositor running - Command `ps aux | grep kwin_wayland` succeeds and shows active process</description>
+    </criterion>
+    <criterion id="AC-002-02">
+      <description>System boots directly into Plasma Desktop with no password prompt (SDDM auto-login configured)</description>
+    </criterion>
+    <criterion id="AC-002-03">
+      <description>Test GUI application (konsole) launches successfully and renders correctly in Wayland session</description>
+    </criterion>
+    <criterion id="AC-002-04">
+      <description>XWayland process running for legacy X11 application support (`ps aux | grep Xwayland` succeeds)</description>
+    </criterion>
+    <criterion id="AC-002-05">
+      <description>No screensaver timeout or screen blanking configured (agents work uninterrupted)</description>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Epic 001 Technical Specification</title>
+        <section>Services and Modules (lines 69-79)</section>
+        <snippet>KWin/Wayland Compositor module specification: Window management, display protocol, desktop rendering. Inputs: Wayland session config, SDDM auto-login. Outputs: Graphical desktop session, $WAYLAND_DISPLAY env.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Epic 001 Technical Specification</title>
+        <section>Desktop Session Startup Sequence (lines 224-234)</section>
+        <snippet>8-step sequence: systemd graphical.target → SDDM → auto-login user 'aiceo' → KWin Wayland → Plasma Desktop → $WAYLAND_DISPLAY set → XWayland starts → Desktop ready for automation.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Epic 001 Technical Specification</title>
+        <section>System Architecture Alignment (lines 36-63)</section>
+        <snippet>Story 002 implements AI CEO OS Stack components: KWin + Wayland compositor, Plasma Desktop minimal configuration. Blocks Story 003 (automation tools need Wayland session) and Story 004 (VNC needs compositor output).</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Epic 001 Technical Specification</title>
+        <section>Non-Functional Requirements: Security (lines 319-323)</section>
+        <snippet>Wayland Security Model: Wayland provides better isolation than X11 (no shared memory attacks). Per-app screenshot permissions. No X11 DISPLAY environment variable leakage.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Epic 001 Technical Specification</title>
+        <section>Test Strategy Summary (lines 597-633)</section>
+        <snippet>Unit Tests per story with validation scripts (test-wayland.sh). Bash scripts as primary testing tool. systemd-analyze for boot time, systemctl for service health. 100% coverage of story acceptance criteria.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>AI CEO OS Stack (lines 291-298)</section>
+        <snippet>KWin + Wayland display protocol specification. Part of foundational OS components enabling graphical application automation with modern security.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/PRD.md</path>
+        <title>Product Requirements Document</title>
+        <section>AI CEO OS Foundation</section>
+        <snippet>Custom Linux OS with Wayland desktop environment enabling AI agents to control desktop applications programmatically. Security improvement over X11 architecture.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>ai-ceo-os/wayland/04-install-wayland.sh</path>
+        <kind>installation script</kind>
+        <symbol>Task 1 implementation</symbol>
+        <lines>1-50</lines>
+        <reason>Installs plasma-desktop, kwin, sddm, xorg-xwayland, konsole packages. Implements AC-002-01, AC-002-04 package requirements.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/wayland/05-configure-sddm.sh</path>
+        <kind>configuration script</kind>
+        <symbol>Task 2 implementation</symbol>
+        <lines>1-50</lines>
+        <reason>Creates /etc/sddm.conf with auto-login for user 'aiceo', Wayland session default. Implements AC-002-02.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/wayland/06-configure-wayland-session.sh</path>
+        <kind>configuration script</kind>
+        <symbol>Task 3 implementation</symbol>
+        <lines>1-100</lines>
+        <reason>Configures plasma-workspace, disables screensaver and power management, creates WAYLAND_DISPLAY verification. Implements AC-002-01, AC-002-05.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/wayland/test-wayland.sh</path>
+        <kind>test script</kind>
+        <symbol>AC validation</symbol>
+        <lines>1-200</lines>
+        <reason>Validates all 5 acceptance criteria: kwin_wayland process, SDDM auto-login, konsole launch, XWayland process, screensaver disabled.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/wayland/install-wayland.sh</path>
+        <kind>orchestration script</kind>
+        <symbol>Main installer</symbol>
+        <lines>1-50</lines>
+        <reason>Orchestrates execution of all installation and configuration scripts in correct sequence.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/base/scripts/03-configure-chroot.sh</path>
+        <kind>dependency script</kind>
+        <symbol>User 'aiceo' creation</symbol>
+        <lines>full</lines>
+        <reason>Story 001 dependency: Creates user 'aiceo' required for SDDM auto-login configuration.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <system>
+        <package>Ubuntu 22.04 LTS</package>
+        <description>Base operating system with apt package manager</description>
+      </system>
+      <ubuntu-packages>
+        <package name="plasma-desktop" required="true">Minimal KDE Plasma desktop environment</package>
+        <package name="kwin" required="true">KWin window manager and Wayland compositor</package>
+        <package name="sddm" required="true">Simple Desktop Display Manager for auto-login</package>
+        <package name="xwayland" required="true">X11 compatibility layer for Wayland (AC-002-04)</package>
+        <package name="konsole" required="true">Terminal emulator for testing GUI apps (AC-002-03)</package>
+      </ubuntu-packages>
+      <systemd-services>
+        <service name="sddm.service" required="true">Display manager service for graphical login</service>
+        <service name="graphical.target" required="true">systemd target that triggers desktop startup</service>
+      </systemd-services>
+      <story-dependencies>
+        <dependency story="001" required="true">User 'aiceo' must exist for SDDM auto-login</dependency>
+        <dependency story="001" required="true">systemd configured and enabled</dependency>
+        <dependency story="001" required="true">Network connectivity for package installation</dependency>
+      </story-dependencies>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Scripts must use Bash with set -euo pipefail for strict error handling</constraint>
+    <constraint>All scripts use consistent logging format: GREEN for info, YELLOW for warnings</constraint>
+    <constraint>Script numbering continues from Story 001: 04-06 for installation/config, test-wayland.sh for validation</constraint>
+    <constraint>Configuration files use heredoc with single quotes to prevent variable interpolation vulnerabilities</constraint>
+    <constraint>User configs must have correct ownership: chown aiceo:aiceo</constraint>
+    <constraint>SDDM auto-login acceptable for single-purpose VM (SSH-key only access)</constraint>
+    <constraint>Screensaver and power management must be disabled for 24/7 agent operation</constraint>
+    <constraint>All file paths in scripts and configs must be project-relative or absolute system paths</constraint>
+    <constraint>Wayland session required (not X11) for improved security isolation</constraint>
+    <constraint>Dependencies on Story 001: User 'aiceo' must exist, systemd must be configured</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>SDDM Auto-Login Configuration</name>
+      <kind>Configuration file</kind>
+      <signature>/etc/sddm.conf with [Autologin] section: User=aiceo, Session=plasma</signature>
+      <path>ai-ceo-os/wayland/05-configure-sddm.sh</path>
+    </interface>
+    <interface>
+      <name>WAYLAND_DISPLAY Environment Variable</name>
+      <kind>System environment</kind>
+      <signature>$WAYLAND_DISPLAY set by KWin compositor, consumed by automation tools (Story 003)</signature>
+      <path>ai-ceo-os/wayland/06-configure-wayland-session.sh</path>
+    </interface>
+    <interface>
+      <name>systemd graphical.target</name>
+      <kind>systemd unit</kind>
+      <signature>Default boot target that triggers SDDM and desktop session startup</signature>
+      <path>ai-ceo-os/base/scripts/03-configure-chroot.sh</path>
+    </interface>
+    <interface>
+      <name>Validation Script Exit Codes</name>
+      <kind>Shell script interface</kind>
+      <signature>Exit 0 on all tests pass, Exit 1 on any failure. Used by CI/CD integration.</signature>
+      <path>ai-ceo-os/wayland/test-wayland.sh</path>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>
+      Story-level validation using Bash test scripts with strict error handling (set -euo pipefail).
+      Each script validates acceptance criteria through process checks (ps aux), configuration file inspection,
+      service status verification (systemctl), and functional testing. Scripts use color-coded output
+      (GREEN for pass, RED for fail, YELLOW for info) and exit codes (0 for success, 1 for failure)
+      for CI/CD integration. Testing follows pattern established in Story 001 with comprehensive coverage
+      of unit-level checks, integration scenarios (8-step startup sequence), and regression validation.
+    </standards>
+    <locations>
+      <location>ai-ceo-os/wayland/test-wayland.sh</location>
+      <location>ai-ceo-os/base/scripts/10-validate.sh</location>
+    </locations>
+    <ideas>
+      <idea ac="AC-002-01">
+        Test: Verify kwin_wayland process running
+        Method: ps aux | grep kwin_wayland (must show active process)
+        Edge case: Check process started automatically after boot (not manually launched)
+      </idea>
+      <idea ac="AC-002-02">
+        Test: Validate SDDM auto-login configuration
+        Method: Inspect /etc/sddm.conf for [Autologin] section with User=aiceo, Session=plasma
+        Edge case: Verify DisplayServer=wayland set correctly, no password prompt on boot
+      </idea>
+      <idea ac="AC-002-03">
+        Test: Launch konsole and verify rendering
+        Method: Execute konsole in Wayland session, check exit code and process status
+        Edge case: Verify konsole uses Wayland (not XWayland) by checking WAYLAND_DISPLAY variable
+      </idea>
+      <idea ac="AC-002-04">
+        Test: Confirm XWayland process running
+        Method: ps aux | grep Xwayland (must show active process for X11 compatibility)
+        Edge case: Test legacy X11 app can launch through XWayland
+      </idea>
+      <idea ac="AC-002-05">
+        Test: Verify screensaver and power management disabled
+        Method: Inspect ~/.config/kscreenlockrc and ~/.config/powermanagementprofilesrc
+        Edge case: Wait 10+ minutes idle, confirm screen stays active (no blanking)
+      </idea>
+      <idea ac="integration">
+        Test: 8-step desktop startup sequence validation
+        Method: Verify systemd graphical.target → SDDM → auto-login → KWin → Plasma → $WAYLAND_DISPLAY → XWayland → desktop ready
+        Edge case: Test full boot cycle from cold start, measure boot time with systemd-analyze
+      </idea>
+      <idea ac="regression">
+        Test: Story 001 functionality preserved
+        Method: Run ai-ceo-os/base/scripts/10-validate.sh to ensure SSH, networking, user 'aiceo' still work
+        Edge case: Verify no conflicts between desktop and base system services
+      </idea>
+    </ideas>
+  </tests>
+</story-context>

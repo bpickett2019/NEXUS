@@ -1,0 +1,17 @@
+[Unit]
+Description=wayvnc Wayland VNC server
+Documentation=https://github.com/any1/wayvnc
+After=graphical.target
+Requires=graphical.target
+
+[Service]
+Type=simple
+User=aiceo
+Environment=HOME=/home/aiceo
+Environment=WAYLAND_DISPLAY=wayland-0
+ExecStart=/usr/local/bin/wayvnc 127.0.0.1 5900
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical.target

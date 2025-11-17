@@ -1,0 +1,23 @@
+{
+  "name": "ai-ceo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug",
+    "test:api": "playwright test --project=api",
+    "test:all": "playwright test --project=chromium --project=firefox --project=webkit --project=api",
+    "test:report": "playwright show-report test-results/html"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.1.30"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@faker-js/faker": "^9.4.0",
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.3"
+  }
+}

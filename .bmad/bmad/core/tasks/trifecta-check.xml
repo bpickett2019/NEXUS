@@ -1,0 +1,316 @@
+<task id="bmad/core/tasks/trifecta-check.xml" name="Trifecta Reconciliation Check">
+  <objective>Verify Code + Tests + Docs reconcile like double-entry accounting - all three must agree</objective>
+
+  <llm critical="true">
+    <mandate>Read actual file contents - never assume or hallucinate</mandate>
+    <mandate>Cross-reference all three sources: Code, Tests, Documentation</mandate>
+    <mandate>Identify specific discrepancies with file:line references</mandate>
+    <mandate>Score agreement percentage and enforce quality gates</mandate>
+    <mandate>REJECT if agreement below 80% - no exceptions</mandate>
+  </llm>
+
+  <TRIFECTA-RULES critical="true">
+    <rule n="1">All three must tell same story: Code = Tests = Docs</rule>
+    <rule n="2">Discrepancies are bugs waiting to happen</rule>
+    <rule n="3">If you have one, you can generate the other two</rule>
+    <rule n="4">Score must be >= 80% to pass, >= 95% to approve without conditions</rule>
+    <rule n="5">Every claim must be verifiable in source files</rule>
+  </TRIFECTA-RULES>
+
+  <flow>
+    <step n="1" title="Gather Context">
+      <ask>What files changed? Provide file paths or describe the change area.</ask>
+      <action>Identify the files to analyze</action>
+      <scope>
+        <code-files>Implementation files (.ts, .js, .tsx, .jsx, .py, etc.)</code-files>
+        <test-files>Test files (.test.ts, .spec.ts, .test.js, etc.)</test-files>
+        <doc-files>Documentation (README.md, JSDoc, comments, docs/, .md files)</doc-files>
+      </scope>
+    </step>
+
+    <step n="2" title="Read All Three Sources">
+      <mandate>Use Read tool to read complete files - never use offset/limit</mandate>
+      <mandate>Read files in parallel using multiple Read tool calls in single message</mandate>
+
+      <substep n="2a" title="Extract Code Claims">
+        <read>Implementation files</read>
+        <extract>
+          <claim type="function-signature">Function name, parameters, return type</claim>
+          <claim type="behavior">What the function does (from implementation)</claim>
+          <claim type="errors">What errors can be thrown</claim>
+          <claim type="side-effects">Database writes, API calls, state mutations</claim>
+          <claim type="edge-cases">How null/undefined/empty are handled</claim>
+          <claim type="validation">Input validation logic</claim>
+        </extract>
+      </substep>
+
+      <substep n="2b" title="Extract Test Claims">
+        <read>Test files</read>
+        <extract>
+          <claim type="tested-behavior">What behavior tests verify</claim>
+          <claim type="tested-inputs">What inputs are tested (including edge cases)</claim>
+          <claim type="tested-errors">What error cases are tested</claim>
+          <claim type="test-assertions">What assertions exist</claim>
+          <claim type="test-gaps">What is NOT tested</claim>
+          <claim type="test-coverage">Coverage percentage if available</claim>
+        </extract>
+      </substep>
+
+      <substep n="2c" title="Extract Documentation Claims">
+        <read>Documentation files (README, JSDoc, comments)</read>
+        <extract>
+          <claim type="doc-signature">Documented function signature</claim>
+          <claim type="doc-behavior">Documented behavior description</claim>
+          <claim type="doc-params">Documented parameters and types</claim>
+          <claim type="doc-returns">Documented return values</claim>
+          <claim type="doc-errors">Documented error conditions</claim>
+          <claim type="doc-examples">Usage examples in docs</claim>
+        </extract>
+      </substep>
+    </step>
+
+    <step n="3" title="Create Reconciliation Matrix">
+      <mandate>For each function/feature, create comparison table</mandate>
+
+      <matrix-format>
+Feature/Function: [name]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Aspect              | Code Says        | Test Verifies    | Docs Claim       | Status
+────────────────────|───────────────---|────────────────--|───────────────---|────────
+Function signature  | [extract]        | [extract]        | [extract]        | ✓/✗
+Parameters          | [extract]        | [extract]        | [extract]        | ✓/✗
+Return value        | [extract]        | [extract]        | [extract]        | ✓/✗
+Error handling      | [extract]        | [extract]        | [extract]        | ✓/✗
+Edge case: null     | [extract]        | [extract]        | [extract]        | ✓/✗
+Edge case: empty    | [extract]        | [extract]        | [extract]        | ✓/✗
+Side effects        | [extract]        | [extract]        | [extract]        | ✓/✗
+      </matrix-format>
+
+      <status-codes>
+        <code symbol="✓">All three sources agree</code>
+        <code symbol="✗">Discrepancy detected</code>
+        <code symbol="⚠️">Partial agreement (2 of 3 agree)</code>
+        <code symbol="❓">Missing from one or more sources</code>
+      </status-codes>
+    </step>
+
+    <step n="4" title="Identify Discrepancies">
+      <mandate>For EVERY ✗ or ⚠️ or ❓, provide specific file:line references</mandate>
+
+      <discrepancy-types>
+        <type name="code-test-mismatch" severity="critical">
+          <description>Code does X but test verifies Y</description>
+          <example>Code returns Promise&lt;User&gt; but test expects User</example>
+          <impact>Test may pass but not actually test the code</impact>
+        </type>
+
+        <type name="code-doc-mismatch" severity="high">
+          <description>Code does X but docs say Y</description>
+          <example>Code throws TypeError but docs say ValidationError</example>
+          <impact>Developers will use API incorrectly</impact>
+        </type>
+
+        <type name="test-doc-mismatch" severity="medium">
+          <description>Test verifies X but docs don't mention X</description>
+          <example>Test checks null handling but docs don't say null is valid</example>
+          <impact>Docs are incomplete</impact>
+        </type>
+
+        <type name="missing-test" severity="critical">
+          <description>Code has behavior but no test verifies it</description>
+          <example>Code throws error but no test checks error is thrown</example>
+          <impact>Untested code will break in production</impact>
+        </type>
+
+        <type name="missing-doc" severity="medium">
+          <description>Code/tests have behavior but docs don't mention it</description>
+          <example>Code handles edge case but docs don't document it</example>
+          <impact>Developers won't know feature exists</impact>
+        </type>
+
+        <type name="stale-doc" severity="high">
+          <description>Docs describe old behavior that code no longer does</description>
+          <example>Docs say returns number but code now returns string</example>
+          <impact>Developers will write broken code</impact>
+        </type>
+
+        <type name="over-tested" severity="low">
+          <description>Test verifies behavior that doesn't exist in code</description>
+          <example>Test checks feature X but code doesn't implement X</example>
+          <impact>Test may be passing for wrong reasons</impact>
+        </type>
+      </discrepancy-types>
+
+      <output-format>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DISCREPANCIES FOUND
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[CRITICAL]
+1. Code-Test Mismatch: handleUser()
+   - Code (user.ts:42): Returns Promise&lt;User | null&gt;
+   - Test (user.test.ts:88): Expects User (no null check)
+   - Docs (README.md:120): Documents as returning User
+   → Fix: Add null check to test, update docs to mention null case
+
+[HIGH]
+2. Code-Doc Mismatch: validateInput()
+   - Code (validator.ts:15): Throws TypeError on invalid input
+   - Docs (API.md:45): Says throws ValidationError
+   → Fix: Either change code to throw ValidationError OR update docs
+
+[MEDIUM]
+3. Missing Doc: parseQuery()
+   - Code (parser.ts:78): Handles empty string by returning default
+   - Test (parser.test.ts:120): Verifies empty string returns default
+   - Docs (API.md): No mention of empty string behavior
+   → Fix: Add empty string behavior to documentation
+      </output-format>
+    </step>
+
+    <step n="5" title="Calculate Agreement Score">
+      <formula>
+        Total Claims = Count of all aspects checked
+        Agreeing Claims = Count where all 3 sources agree (✓)
+        Agreement % = (Agreeing Claims / Total Claims) × 100
+      </formula>
+
+      <scoring>
+        <if condition="agreement < 80%">
+          <verdict>REJECTED</verdict>
+          <reason>Too many discrepancies - trifecta does not reconcile</reason>
+          <action>Fix ALL critical and high severity discrepancies before proceeding</action>
+        </if>
+
+        <if condition="agreement >= 80% AND agreement < 95%">
+          <verdict>NEEDS WORK</verdict>
+          <reason>Acceptable but not ideal - some discrepancies remain</reason>
+          <action>Fix critical discrepancies, document medium/low as known issues</action>
+        </if>
+
+        <if condition="agreement >= 95%">
+          <verdict>APPROVED</verdict>
+          <reason>Code + Tests + Docs reconcile - trifecta is sound</reason>
+          <action>Safe to proceed with deployment</action>
+        </if>
+      </scoring>
+    </step>
+
+    <step n="6" title="Generate Fix Recommendations">
+      <mandate>For EVERY discrepancy, provide specific actionable fix</mandate>
+
+      <recommendation-format>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+REQUIRED FIXES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Priority 1 - CRITICAL (Must fix before deployment):
+1. [file.ts:line] - [specific issue]
+   → Fix: [specific action]
+   → Estimated effort: [minutes]
+
+2. [file.test.ts:line] - [specific issue]
+   → Fix: [specific action]
+   → Estimated effort: [minutes]
+
+Priority 2 - HIGH (Should fix before deployment):
+3. [README.md:line] - [specific issue]
+   → Fix: [specific action]
+   → Estimated effort: [minutes]
+
+Priority 3 - MEDIUM (Can fix after deployment with monitoring):
+4. [docs/API.md:line] - [specific issue]
+   → Fix: [specific action]
+   → Estimated effort: [minutes]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      </recommendation-format>
+    </step>
+
+    <step n="7" title="Log to Archon (Pattern Tracking)">
+      <mandate>Log trifecta check results to Archon for quality trend tracking</mandate>
+
+      <archon-logging>
+        <action>Use mcp__archon__manage_document to log trifecta check results</action>
+        <project-id>47dd86e6-c3e5-40af-bc80-2ad45ff93c17</project-id>
+        <document-type>Trifecta Quality Log</document-type>
+        <content-format>
+          Date: [timestamp]
+          Files Checked: [list]
+          Agreement Score: [XX%]
+          Verdict: [APPROVED/NEEDS WORK/REJECTED]
+
+          Discrepancy Patterns:
+          - [type]: [count] occurrences
+          - Common issues: [list]
+
+          Quality Trend:
+          - This check: [XX%]
+          - Previous average: [YY%] (if available)
+          - Trend: [improving/stable/declining]
+        </content-format>
+        <skip-if>Agreement is 100% (perfect reconciliation) AND no new patterns discovered</skip-if>
+      </archon-logging>
+
+      <archon-learning if="score < 80% OR new-discrepancy-pattern-found">
+        <action>Create knowledge entry about discrepancy patterns</action>
+        <content>
+          Trifecta Discrepancy Pattern Identified:
+          - Type: [code-test-mismatch / code-doc-mismatch / missing-test / etc.]
+          - Frequency: [how often this occurs]
+          - Common Causes: [root causes]
+          - Prevention: [how to avoid in future]
+          - Detection: [how to catch early]
+        </content>
+      </archon-learning>
+    </step>
+
+    <step n="8" title="Final Report">
+      <output>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 TRIFECTA RECONCILIATION REPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Files Analyzed:
+- Code:  [list]
+- Tests: [list]
+- Docs:  [list]
+
+Total Claims Checked: [N]
+Agreeing Claims: [M]
+Agreement Score: [XX%]
+
+Discrepancies:
+- Critical: [count]
+- High:     [count]
+- Medium:   [count]
+- Low:      [count]
+
+VERDICT: [REJECTED / NEEDS WORK / APPROVED]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[If REJECTED or NEEDS WORK: Show discrepancies and fixes]
+[If APPROVED: Show summary of verified aspects]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      </output>
+
+      <action>Return verdict to calling workflow</action>
+    </step>
+  </flow>
+
+  <usage-notes>
+    <note>Call this task after code implementation but before deployment</note>
+    <note>Can be invoked by DEV agent (*trifecta-check) or Devils Advocate (*trifecta)</note>
+    <note>Use as quality gate in CI/CD pipeline</note>
+    <note>Score below 80% should block deployment</note>
+  </usage-notes>
+
+  <optimization-tips>
+    <tip>Start with recently changed files for faster feedback</tip>
+    <tip>For large codebases, check critical paths first</tip>
+    <tip>Cache results for unchanged files</tip>
+    <tip>Run in parallel with other quality checks</tip>
+  </optimization-tips>
+</task>

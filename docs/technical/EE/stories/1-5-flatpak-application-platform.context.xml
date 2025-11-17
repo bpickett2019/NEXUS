@@ -1,0 +1,168 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>5</storyId>
+    <title>Flatpak Application Platform</title>
+    <status>drafted</status>
+    <generatedAt>2025-11-14</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/bp/AI CEO/docs/technical/EE/stories/1-5-flatpak-application-platform.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>platform engineer</asA>
+    <iWant>Flatpak application delivery platform installed with Flathub repository configured and test applications working</iWant>
+    <soThat>AI CEO agents can install and automate ANY of 18,000+ desktop applications on-demand without compatibility issues</soThat>
+    <tasks>
+      <task id="1" ac="1">Install Flatpak runtime (1.1: Update packages, 1.2: Install via apt, 1.3: Verify version 1.15+, 1.4: Check system directories, 1.5: Verify user directories)</task>
+      <task id="2" ac="2">Configure Flathub repository (2.1: Add Flathub remote, 2.2: Execute remote-add command, 2.3: Verify remote added, 2.4: Test accessibility, 2.5: Update metadata)</task>
+      <task id="3" ac="3,4">Install test applications (3.1: Install Firefox, 3.2: Install LibreOffice, 3.3: Install GIMP, 3.4: Verify installations, 3.5-3.8: Test launches and Wayland rendering)</task>
+      <task id="4" ac="5">Configure KDE integration (4.1: Verify .desktop files, 4.2: Update desktop database, 4.3: Restart Plasma shell, 4.4-4.6: Verify all apps in launcher)</task>
+      <task id="5" ac="6">Configure automation permissions (5.1: Grant accessibility, 5.2: Override sandbox, 5.3: Apply override command, 5.4-5.7: Test ydotool and grim integration)</task>
+      <task id="6" ac="all">Create validation test script (6.1-6.8: Comprehensive test script covering all ACs)</task>
+      <task id="7">Create helper script for app installation (7.1-7.7: Build aiceo-app-install utility)</task>
+      <task id="8" ac="all">Document Flatpak usage (8.1-8.6: Create FLATPAK-GUIDE.md with comprehensive documentation)</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-1">Flatpak runtime installed and functional - flatpak --version returns 1.15+, system initialized, /var/lib/flatpak exists with proper permissions</criterion>
+    <criterion id="AC-2">Flathub repository configured as remote - flatpak remotes shows "flathub", URL verified, remote accessible</criterion>
+    <criterion id="AC-3">At least 3 test apps installed - Firefox, LibreOffice, GIMP all show in flatpak list --app</criterion>
+    <criterion id="AC-4">Test apps launch successfully - All 3 apps launch via flatpak run command and render correctly in Wayland</criterion>
+    <criterion id="AC-5">Apps appear in Plasma application menu - All 3 apps visible in Kickoff launcher under appropriate categories, .desktop files registered</criterion>
+    <criterion id="AC-6">Apps work with ydotool automation - Keyboard/mouse injection works, grim screenshots work, automation permissions configured</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/technical/EE/PRD.md</path>
+        <title>AI CEO Product Requirements Document</title>
+        <section>Executive Summary - AI CEO OS</section>
+        <snippet>Built on Ubuntu 22.04 LTS foundation (AI CEO OS), each agent runs in a dedicated Wayland desktop environment with full application access. Agents can use Firefox, Chromium, desktop apps (QuickBooks, Excel, Outlook), communication tools (Slack, Zoom, Teams), and even legacy systems. Flatpak provides 18,000+ apps available on-demand.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>AI CEO Architecture</title>
+        <section>AI CEO OS Stack - Flatpak</section>
+        <snippet>Flatpak: Application delivery platform with 18,000+ apps available (Firefox, LibreOffice, Slack, etc.), sandboxed app execution, on-demand installation. Part of Ubuntu 22.04 LTS base with KWin + Wayland compositor.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Tech Spec Epic 001 - AI CEO OS</title>
+        <section>Flatpak Application Platform</section>
+        <snippet>Flatpak provides universal application sandboxing with access to 18,000+ desktop applications. Example apps: org.mozilla.firefox, org.libreoffice.LibreOffice, org.gimp.GIMP. Requires permission overrides for automation compatibility with ydotool and grim.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/epic-001-ai-ceo-os.md</path>
+        <title>Epic 001 - AI CEO OS</title>
+        <section>Story 005 - Flatpak Application Platform</section>
+        <snippet>Story 005 establishes Flatpak as the universal application delivery platform, enabling on-demand installation of 18,000+ applications. Flathub repository configuration, test app installation (Firefox, LibreOffice, GIMP), KDE integration, and automation permission overrides for ydotool/grim compatibility.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>ai-ceo-os/automation/aiceo-screenshot</path>
+        <kind>helper-script</kind>
+        <symbol>aiceo-screenshot</symbol>
+        <lines>1-36</lines>
+        <reason>Reference pattern for creating aiceo-app-install helper script. Shows standard wrapper pattern: argument parsing, command execution, error handling, and installation to /usr/local/bin</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/automation/create-helper-scripts.sh</path>
+        <kind>installation-script</kind>
+        <symbol>create-helper-scripts.sh</symbol>
+        <lines>1-77</lines>
+        <reason>Reference installation pattern with logging (log_info, log_success, log_error), privilege checks, file copying to /usr/local/bin, chmod +x, and verification. Model for Task 7 helper script installation</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/automation/test-automation.sh</path>
+        <kind>test-script</kind>
+        <symbol>test-automation.sh</symbol>
+        <lines>existing</lines>
+        <reason>Reference validation script pattern for Task 6. Shows how to structure comprehensive test scripts with per-AC validation, success/failure reporting, and exit codes</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/vnc/test-vnc.sh</path>
+        <kind>test-script</kind>
+        <symbol>test-vnc.sh</symbol>
+        <lines>existing</lines>
+        <reason>Another validation script reference from Story 004. Shows testing pattern for service verification, connectivity tests, and integration checks</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <system>
+        <package name="flatpak" version="1.15+" source="Ubuntu 22.04 apt repository">Universal application sandboxing and delivery platform</package>
+        <package name="org.mozilla.firefox" source="flathub">Test application - Web browser</package>
+        <package name="org.libreoffice.LibreOffice" source="flathub">Test application - Office suite</package>
+        <package name="org.gimp.GIMP" source="flathub">Test application - Image editor</package>
+      </system>
+      <integration>
+        <dependency name="ydotool" story="003">Automation tool for keyboard/mouse input injection - requires Flatpak permission overrides</dependency>
+        <dependency name="grim" story="003">Screenshot capture tool - requires Wayland socket access for Flatpak apps</dependency>
+        <dependency name="KWin/Wayland" story="002">Window manager and compositor - required for Flatpak app display</dependency>
+        <dependency name="Plasma Desktop" story="002">Desktop environment - provides application menu integration</dependency>
+      </integration>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>All scripts must follow ai-ceo-os directory structure: ai-ceo-os/flatpak/ for Flatpak-specific scripts, ai-ceo-os/scripts/ for system-wide helper utilities</constraint>
+    <constraint>Helper scripts installed to /usr/local/bin must be executable (chmod +x) and follow aiceo-* naming convention</constraint>
+    <constraint>Flatpak apps must be installed system-wide (not user-specific) for consistent access across all agent VMs</constraint>
+    <constraint>Permission overrides required: --talk-name=org.a11y.Bus, --socket=wayland, --socket=x11 to enable ydotool and grim automation compatibility</constraint>
+    <constraint>KDE Plasma integration requires .desktop file export and desktop database update for menu visibility</constraint>
+    <constraint>All validation scripts must test each AC independently with clear pass/fail reporting and proper exit codes</constraint>
+    <constraint>Documentation must include troubleshooting section addressing common issues (black screen, permission errors, missing apps in menu)</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>flatpak CLI</name>
+      <kind>command-line-tool</kind>
+      <signature>flatpak install [-y] [--system] &lt;remote&gt; &lt;app-id&gt;</signature>
+      <path>system-installed</path>
+    </interface>
+    <interface>
+      <name>flatpak remote-add</name>
+      <kind>command-line-tool</kind>
+      <signature>flatpak remote-add [--if-not-exists] [--system] &lt;name&gt; &lt;url&gt;</signature>
+      <path>system-installed</path>
+    </interface>
+    <interface>
+      <name>flatpak override</name>
+      <kind>command-line-tool</kind>
+      <signature>flatpak override [--talk-name=NAME] [--socket=SOCKET] [app-id]</signature>
+      <path>system-installed</path>
+    </interface>
+    <interface>
+      <name>aiceo-app-install</name>
+      <kind>helper-script</kind>
+      <signature>aiceo-app-install &lt;app-id&gt; - Install Flatpak app with automation permissions</signature>
+      <path>ai-ceo-os/scripts/aiceo-app-install (to be created in Task 7)</path>
+    </interface>
+    <interface>
+      <name>update-desktop-database</name>
+      <kind>system-command</kind>
+      <signature>update-desktop-database &lt;directory&gt;</signature>
+      <path>system-installed</path>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>All test scripts follow the ai-ceo-os validation pattern: bash scripts with set -e error handling, per-AC test blocks with echo PASS/FAIL reporting, exit code 0 for success and 1 for failure. Tests include both command availability checks and functional validation. Reference existing patterns in ai-ceo-os/automation/test-automation.sh and ai-ceo-os/vnc/test-vnc.sh.</standards>
+    <locations>
+      <location>ai-ceo-os/flatpak/test-flatpak.sh - Main validation script (Task 6)</location>
+      <location>ai-ceo-os/flatpak/ - All Flatpak-specific installation and configuration scripts</location>
+    </locations>
+    <ideas>
+      <test-idea ac="AC-1">Verify flatpak --version returns 1.15+, check /var/lib/flatpak directory exists, verify system initialization</test-idea>
+      <test-idea ac="AC-2">Verify flatpak remotes shows "flathub", test flatpak search firefox returns results, confirm remote URL matches expected</test-idea>
+      <test-idea ac="AC-3">Verify flatpak list --app shows exactly 3 apps (Firefox, LibreOffice, GIMP), check each app ID individually</test-idea>
+      <test-idea ac="AC-4">Launch each app with flatpak run in background, verify process starts, check for window visibility (manual or automated)</test-idea>
+      <test-idea ac="AC-5">Check .desktop files exist in ~/.local/share/applications for all 3 apps, verify Plasma menu integration (may require manual verification)</test-idea>
+      <test-idea ac="AC-6">Critical automation tests: Launch Firefox → type text with ydotool → verify input works, capture screenshot with grim → verify PNG created, test mouse click injection → verify interaction</test-idea>
+      <test-idea>Integration test: Verify Flatpak apps visible in VNC stream (Story 004 dependency)</test-idea>
+      <test-idea>Helper script test: Use aiceo-app-install to install a 4th test app, verify automation permissions applied automatically</test-idea>
+    </ideas>
+  </tests>
+</story-context>

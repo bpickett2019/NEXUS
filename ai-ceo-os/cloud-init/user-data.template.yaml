@@ -1,0 +1,133 @@
+#cloud-config
+# AI CEO OS - Cloud-Init User Data Template
+# Story 1.6 Task 3: Multi-Cloud tenant customization
+#
+# This template supports both Hetzner Cloud and AWS EC2 metadata services
+# Variables to replace before deployment:
+#   {{TENANT_ID}} - Unique tenant identifier (e.g., "tenant-abc-123")
+#   {{WAYVNC_PORT}} - VNC port for this tenant (e.g., 5900)
+#   {{VM_AGENT_URL}} - URL to download VM agent binary
+#   {{COORDINATOR_ENDPOINT}} - Coordinator API endpoint
+
+# Set hostname based on tenant ID
+hostname: ai-ceo-{{TENANT_ID}}
+fqdn: ai-ceo-{{TENANT_ID}}.local
+
+# Preserve existing hostname
+preserve_hostname: false
+
+# Package updates (optional - can disable for faster boot)
+package_update: false
+package_upgrade: false
+
+# Write files for tenant-specific configuration
+write_files:
+  # Tenant configuration file
+  - path: /etc/ai-ceo-os/tenant.conf
+    permissions: '0644'
+    owner: root:root
+    content: |
+      TENANT_ID={{TENANT_ID}}
+      WAYVNC_PORT={{WAYVNC_PORT}}
+      COORDINATOR_ENDPOINT={{COORDINATOR_ENDPOINT}}
+      DEPLOYED_AT=$(date -Iseconds)
+
+  # Custom wayvnc configuration for tenant-specific port
+  - path: /etc/ai-ceo-os/wayvnc-port.conf
+    permissions: '0644'
+    owner: root:root
+    content: |
+      # Tenant-specific VNC port configuration
+      VNC_PORT={{WAYVNC_PORT}}
+
+  # Systemd service override for wayvnc with custom port
+  - path: /etc/systemd/system/wayvnc.service.d/tenant-port.conf
+    permissions: '0644'
+    owner: root:root
+    content: |
+      [Service]
+      # Override ExecStart to use tenant-specific port
+      ExecStart=
+      ExecStart=/usr/bin/wayvnc 127.0.0.1 {{WAYVNC_PORT}}
+
+  # VM Agent systemd service
+  - path: /etc/systemd/system/vm-agent.service
+    permissions: '0644'
+    owner: root:root
+    content: |
+      [Unit]
+      Description=AI CEO VM Agent
+      After=network.target wayvnc.service
+      Wants=wayvnc.service
+
+      [Service]
+      Type=simple
+      User=aiceo
+      WorkingDirectory=/home/aiceo
+      Environment="TENANT_ID={{TENANT_ID}}"
+      Environment="COORDINATOR_ENDPOINT={{COORDINATOR_ENDPOINT}}"
+      Environment="WAYVNC_PORT={{WAYVNC_PORT}}"
+      ExecStart=/usr/local/bin/vm-agent
+      Restart=always
+      RestartSec=10
+
+      [Install]
+      WantedBy=multi-user.target
+
+  # VM Agent installation script
+  - path: /usr/local/bin/install-vm-agent.sh
+    permissions: '0755'
+    owner: root:root
+    content: |
+      #!/bin/bash
+      # AI CEO VM Agent installer
+      set -e
+
+      echo "[INFO] Installing VM Agent..."
+
+      # Download VM agent binary
+      VM_AGENT_URL="{{VM_AGENT_URL}}"
+
+      if [ -z "$VM_AGENT_URL" ] || [ "$VM_AGENT_URL" = "{{VM_AGENT_URL}}" ]; then
+        echo "[WARN] VM_AGENT_URL not configured, skipping agent installation"
+        echo "[WARN] To install agent later, run: curl -o /usr/local/bin/vm-agent <agent_url> && chmod +x /usr/local/bin/vm-agent"
+        exit 0
+      fi
+
+      # Download agent
+      curl -fsSL "$VM_AGENT_URL" -o /usr/local/bin/vm-agent
+      chmod +x /usr/local/bin/vm-agent
+
+      echo "[INFO] VM Agent installed to /usr/local/bin/vm-agent"
+
+      # Enable and start service
+      systemctl daemon-reload
+      systemctl enable vm-agent.service
+      systemctl start vm-agent.service
+
+      echo "[INFO] VM Agent service started"
+
+# Run commands after boot
+runcmd:
+  # Reload systemd to pick up wayvnc port override
+  - systemctl daemon-reload
+
+  # Restart wayvnc with new port configuration
+  - systemctl restart wayvnc.service
+
+  # Install VM agent (if URL configured)
+  - bash /usr/local/bin/install-vm-agent.sh
+
+  # Log tenant initialization
+  - echo "Tenant {{TENANT_ID}} initialized at $(date)" >> /var/log/ai-ceo-os-init.log
+
+  # Verify services
+  - systemctl is-active wayvnc.service || echo "WARN: wayvnc service not active"
+  - systemctl is-enabled wayvnc.service || echo "WARN: wayvnc service not enabled"
+
+# Final message
+final_message: |
+  AI CEO OS initialized for tenant {{TENANT_ID}}
+  VNC Port: {{WAYVNC_PORT}}
+  Coordinator: {{COORDINATOR_ENDPOINT}}
+  Boot completed at $TIMESTAMP

@@ -1,0 +1,195 @@
+<task id=".bmad/core/tasks/fast-validate.xml" name="Fast Code Validation">
+  <objective>Run comprehensive quality validation in under 3 seconds using Generate → Filter pattern</objective>
+
+  <llm critical="true">
+    <mandate>This task MUST complete in under 3 seconds - optimize for speed</mandate>
+    <mandate>Use Bash tool to run validation commands in parallel where possible</mandate>
+    <mandate>HALT immediately on first failure - fail fast principle</mandate>
+    <mandate>Report specific actionable errors - no vague warnings</mandate>
+  </llm>
+
+  <VALIDATION-RULES critical="true">
+    <rule n="1">Speed Target: Complete in &lt;3 seconds total</rule>
+    <rule n="2">Fail Fast: Stop on first critical error</rule>
+    <rule n="3">Actionable Output: Every error must have a fix suggestion</rule>
+    <rule n="4">No False Positives: Only report real issues</rule>
+    <rule n="5">Parallel Execution: Run independent checks simultaneously</rule>
+  </VALIDATION-RULES>
+
+  <flow>
+    <step n="1" title="Detect Project Type and Available Tools">
+      <action>Check package.json for available validation scripts</action>
+      <detect>
+        <check>npm run validate (preferred - user's custom validation)</check>
+        <check>npm run lint (ESLint)</check>
+        <check>npm run typecheck OR tsc --noEmit (TypeScript)</check>
+        <check>npm test -- --run OR vitest run (tests)</check>
+        <check>prettier --check (formatting)</check>
+      </detect>
+      <fallback>If no npm scripts, use direct commands: eslint, tsc, prettier</fallback>
+    </step>
+
+    <step n="2" title="Run Fast Validation Checks (Parallel)">
+      <mandate>Run ALL available checks in parallel using separate Bash tool calls in a SINGLE message</mandate>
+      <mandate>Set timeout to 10 seconds per check to enforce speed target</mandate>
+
+      <parallel-checks>
+        <check name="lint" priority="critical">
+          <command>npm run lint OR eslint .</command>
+          <timeout>5000ms</timeout>
+          <fail-on>non-zero exit code</fail-on>
+        </check>
+
+        <check name="typecheck" priority="critical">
+          <command>npm run typecheck OR tsc --noEmit</command>
+          <timeout>8000ms</timeout>
+          <fail-on>type errors</fail-on>
+        </check>
+
+        <check name="format" priority="medium">
+          <command>prettier --check "**/*.{js,ts,jsx,tsx}"</command>
+          <timeout>3000ms</timeout>
+          <fail-on>formatting issues</fail-on>
+        </check>
+
+        <check name="tests" priority="high">
+          <command>npm test -- --run OR vitest run --reporter=verbose</command>
+          <timeout>15000ms</timeout>
+          <fail-on>test failures</fail-on>
+          <note>If tests take longer than 15 seconds, recommend optimization</note>
+        </check>
+      </parallel-checks>
+    </step>
+
+    <step n="3" title="Report Results (Fast Feedback)">
+      <mandate>Show results in order of priority: Critical → High → Medium</mandate>
+      <mandate>For each failure, provide specific file:line and suggested fix</mandate>
+
+      <output-format>
+        <header>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚡ FAST VALIDATION RESULTS (completed in X.XXs)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        </header>
+
+        <if condition="all-passed">
+          <success>
+✅ ALL CHECKS PASSED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Lint:       Clean
+✓ Types:      No errors
+✓ Format:     Consistent
+✓ Tests:      X passed, 0 failed
+
+🚀 Code is ready for commit!
+          </success>
+        </if>
+
+        <if condition="any-failed">
+          <failure>
+❌ VALIDATION FAILED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[CRITICAL ERRORS]
+file.ts:42:15 - Type 'string' is not assignable to type 'number'
+  → Fix: Change parameter type OR convert string to number
+
+[HIGH PRIORITY]
+test.spec.ts:120 - Test "should handle edge case" FAILED
+  → Expected: true, Received: false
+  → Fix: Check edge case logic in src/handler.ts:89
+
+[MEDIUM PRIORITY]
+utils.js:12 - Line exceeds 100 characters
+  → Fix: Break line OR disable rule with justification
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🛑 Fix errors above before committing
+          </failure>
+        </if>
+
+        <performance-warning if="total-time > 3000ms">
+⚠️  Validation took longer than 3 seconds
+→ Consider optimizing: [specific suggestions based on slowest check]
+        </performance-warning>
+      </output-format>
+    </step>
+
+    <step n="4" title="Log to Archon (Knowledge Capture)">
+      <mandate>IF validation FAILED with significant errors → Log to Archon for pattern tracking</mandate>
+
+      <archon-logging if="validation-failed AND errors-significant">
+        <action>Use mcp__archon__manage_document to log validation failure</action>
+        <project-id>47dd86e6-c3e5-40af-bc80-2ad45ff93c17</project-id>
+        <document-type>Validation Failures Log</document-type>
+        <content-format>
+          Date: [timestamp]
+          Status: FAILED
+          Errors Found:
+          - [error type]: [count] errors
+          - [specific critical errors with file:line]
+
+          Root Cause Analysis:
+          - [pattern identified if applicable]
+
+          Fix Applied:
+          - [will be updated when fixed]
+        </content-format>
+        <skip-if>Trivial formatting issues only, OR already logged similar failure recently</skip-if>
+      </archon-logging>
+
+      <archon-logging if="validation-passed AND performance-issue">
+        <action>Use mcp__archon__manage_document to log performance degradation</action>
+        <project-id>47dd86e6-c3e5-40af-bc80-2ad45ff93c17</project-id>
+        <document-type>Validation Performance Log</document-type>
+        <content-format>
+          Date: [timestamp]
+          Execution Time: [X]s (exceeded 3s target)
+          Slow Check: [check name] took [Y]s
+          Recommendation: [specific optimization]
+        </content-format>
+      </archon-logging>
+    </step>
+
+    <step n="5" title="Return Status">
+      <action>If all checks passed → Return "VALIDATION_PASSED"</action>
+      <action>If any check failed → Return "VALIDATION_FAILED" with error summary</action>
+      <action>NEVER proceed if validation failed - require user to fix first</action>
+    </step>
+  </flow>
+
+  <speed-optimizations>
+    <optimization name="parallel-execution">Run lint, typecheck, format, tests in parallel using multiple Bash tool calls in single message</optimization>
+    <optimization name="early-exit">Stop on first critical error - don't wait for all checks</optimization>
+    <optimization name="cache-usage">Leverage npm/tool caching - don't clean before validation</optimization>
+    <optimization name="smart-targeting">Only check changed files if available (git diff)</optimization>
+    <optimization name="timeout-enforcement">Kill checks that take too long - report performance issue</optimization>
+  </speed-optimizations>
+
+  <error-handling>
+    <case condition="validation-script-missing">
+      <action>Report: "No validation script found in package.json"</action>
+      <action>Suggest: Adding validation script with lint + typecheck + test</action>
+      <action>Fallback: Run individual commands if tools are installed</action>
+    </case>
+
+    <case condition="timeout-exceeded">
+      <action>Report: "Validation took too long (>3s target)"</action>
+      <action>Analyze: Which check was slowest</action>
+      <action>Suggest: Specific optimization for slow check</action>
+    </case>
+
+    <case condition="tool-not-found">
+      <action>Report: "Tool X not installed"</action>
+      <action>Skip that check and continue with others</action>
+      <action>Warn: "Partial validation only - install X for full coverage"</action>
+    </case>
+  </error-handling>
+
+  <integration-notes>
+    <note>This task is called by DEV agent after code changes</note>
+    <note>Can be invoked standalone or as part of larger workflows</note>
+    <note>Use menu item: *validate or *quality-check to invoke</note>
+    <note>Always run BEFORE creating commits or PRs</note>
+  </integration-notes>
+</task>

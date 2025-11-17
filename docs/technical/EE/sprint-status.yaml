@@ -1,0 +1,61 @@
+# generated: 2025-11-12
+# project: AI CEO
+# project_key: AI CEO
+# tracking_system: file-system
+# story_location: /Users/bp/AI CEO/docs/stories
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic exists in epic file but not contexted
+#   - contexted: Epic tech context created (required before drafting stories)
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - drafted: Story file created in stories folder
+#   - ready-for-dev: Draft approved and story context created
+#   - in-progress: Developer actively working on implementation
+#   - review: Under SM review (via code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - completed: Retrospective has been done
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epics should be 'contexted' before stories can be 'drafted'
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically drafts next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', SM reviews, then Dev moves to 'done'
+
+generated: 2025-11-12
+project: AI CEO
+project_key: AI CEO
+tracking_system: file-system
+story_location: /Users/bp/AI CEO/docs/technical/EE/stories
+
+development_status:
+  # Epic 001: AI CEO OS Foundation (CRITICAL - BLOCKING FOR ALL OTHER WORK)
+  epic-001: contexted
+
+  # Story 001: Minimal Arch Linux Base (1.5 days) - Revised, needs testing
+  001-minimal-arch-linux-base: drafted
+
+  # Story 002: KWin + Wayland Stack (1 day) - Revised, needs testing
+  002-kwin-wayland-stack: drafted
+
+  # Story 003: Automation Toolchain (0.5 days) - Context generated, ready for dev
+  003-automation-toolchain: ready-for-dev
+
+  # Story 004: VNC Streaming (0.5 days) - Context generated, ready for dev
+  1-4-vnc-streaming: ready-for-dev
+
+  # Story 005: Flatpak Application Platform (0.5 days)
+  005-flatpak-application-platform: backlog
+
+  # Story 006: VM Image Packaging (1 day)
+  1-6-vm-image-packaging: ready-for-dev
+
+  # Epic 001 Retrospective (Optional)
+  epic-001-retrospective: optional

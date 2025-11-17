@@ -1,0 +1,263 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>3</storyId>
+    <title>Automation Toolchain</title>
+    <status>drafted</status>
+    <generatedAt>2025-11-13</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/technical/EE/stories/003-automation-toolchain.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>platform engineer</asA>
+    <iWant>a complete Wayland automation toolchain installed and operational</iWant>
+    <soThat>VM agents can perform keyboard/mouse input injection and screenshot capture without X11 dependencies</soThat>
+    <tasks>
+- Task 1: Install automation packages (AC: #1, #2, #3, #4, #5)
+  - 1.1: Install grim (Wayland screenshot tool) via apt
+  - 1.2: Install slurp (region selection) via apt
+  - 1.3: Install wl-clipboard (clipboard utilities) via apt
+  - 1.4: Install ydotool (from Ubuntu repos or build from source if unavailable)
+  - 1.5: Verify all packages installed
+
+- Task 2: Configure ydotool systemd service (AC: #1)
+  - 2.1: Create systemd service file /etc/systemd/system/ydotool.service
+  - 2.2: Reload systemd daemon
+  - 2.3: Enable ydotool service at boot
+  - 2.4: Start ydotool service immediately
+  - 2.5: Verify service is running
+
+- Task 3: Create helper scripts (AC: #2, #3, #4, #5)
+  - 3.1: Create /usr/local/bin/aiceo-screenshot helper
+  - 3.2: Create /usr/local/bin/aiceo-input-helper wrapper
+  - 3.3: Make helper scripts executable
+
+- Task 4: Create validation test script (AC: #1, #2, #3, #4, #5, #6)
+  - 4.1: Create /home/aiceo/test-automation.sh validation script
+  - 4.2: Make test script executable
+  - 4.3: Run validation test and verify all checks pass
+
+- Task 5: Document automation toolchain usage (AC: All)
+  - 5.1: Create /home/aiceo/AUTOMATION-GUIDE.md with usage examples
+  - 5.2: Document ydotool commands (type, click, key sequences)
+  - 5.3: Document grim/slurp screenshot workflows
+  - 5.4: Document wl-clipboard usage patterns
+  - 5.5: Include troubleshooting section (common errors, solutions)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+AC-1: ydotoold daemon running on boot via systemd service
+- systemctl status ydotool returns "active (running)"
+- Socket exists at /run/user/1000/ydotool.sock
+- No errors in journalctl -u ydotool
+
+AC-2: Keyboard input injection functional
+- Command ydotool type "test" injects text successfully
+- No X11 dependencies required ($DISPLAY not needed)
+- Works with both Wayland-native and XWayland apps
+
+AC-3: Mouse click injection functional
+- Command ydotool click 960 540 performs left-click at center of 1920x1080 screen
+- Command ydotool click --button=3 500 300 performs right-click
+- Clicks register correctly in Wayland compositor
+
+AC-4: Screenshot capture functional
+- Command grim /tmp/test.png creates PNG file >10KB
+- Screenshot resolution matches display (1920x1080)
+- Command grim -g "$(slurp)" /tmp/region.png captures selected region
+
+AC-5: Clipboard operations functional
+- Command echo "test" | wl-copy copies text to clipboard
+- Command wl-paste outputs clipboard contents
+- Copy/paste works between terminal and GUI apps
+
+AC-6: All automation tools work without X11 dependencies
+- No $DISPLAY environment variable required
+- All tools operate via Wayland protocols only
+- Validation: ldd $(which ydotool grim slurp wl-copy) | grep -i x11 returns empty
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/technical/EE/epics/epic-001-ai-ceo-os.md</path>
+        <title>Epic 001: AI CEO OS Foundation</title>
+        <section>Story 003: Automation Toolchain</section>
+        <snippet>Deliverables: ydotool daemon running as systemd service, grim screenshot tool, slurp region selection, wl-clipboard, helper scripts. Acceptance Criteria: ydotoold daemon running on boot, keyboard/mouse injection functional, screenshot capture working, clipboard operations functional, all tools work without X11 dependencies (pure Wayland).</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Epic Technical Specification: AI CEO OS Foundation</title>
+        <section>Automation Stack</section>
+        <snippet>ydotool (input injection) Story 003 - Wayland-compatible keyboard/mouse automation; grim + slurp (screenshots) Story 003 - Per-window capture for vision models; wl-clipboard Story 003 - Programmatic copy/paste operations; wayvnc (VNC server) Story 004 - Streams desktop to noVNC web clients.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/PRD.md</path>
+        <title>AI CEO - Product Requirements Document</title>
+        <section>AI CEO OS Stack</section>
+        <snippet>Custom Linux OS (AI CEO OS): Ultra-minimal Ubuntu-based distribution with KWin + Wayland + Flatpak for application delivery. Desktop Automation System: Full OS-level control via Wayland protocols + ydotool input + grim screenshots, enabling automation of ANY application.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>Architecture Documentation</title>
+        <section>AI CEO OS Stack - Automation Components</section>
+        <snippet>KWin + Wayland: Window manager and display protocol (secure by design vs X11, per-app screenshots via grim). Flatpak: 18,000+ apps available. wayvnc 0.9+: VNC server for Wayland, streams desktop to noVNC web clients via WebSocket-based RFB protocol.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>ai-ceo-os/wayland/install-wayland.sh</path>
+        <kind>installation script</kind>
+        <symbol>install-wayland.sh</symbol>
+        <lines>1-50</lines>
+        <reason>Story 002 Wayland installation script - establishes the foundation and patterns for Story 003 automation toolchain installation. Shows how to use arch-chroot, logging functions, and user setup.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/wayland/06-configure-wayland-session.sh</path>
+        <kind>configuration script</kind>
+        <symbol>wayland-session.sh</symbol>
+        <lines>25-39</lines>
+        <reason>Sets WAYLAND_DISPLAY environment variable that automation tools (ydotool, grim) will require. Story 003 must ensure these env vars are accessible to ydotoold daemon.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/wayland/test-wayland.sh</path>
+        <kind>validation script</kind>
+        <symbol>test-wayland.sh</symbol>
+        <lines>full file</lines>
+        <reason>Example validation script pattern from Story 002. Story 003 test-automation.sh should follow similar structure and testing approach.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/base/scripts/</path>
+        <kind>directory</kind>
+        <symbol>scripts directory</symbol>
+        <lines>n/a</lines>
+        <reason>Location for base system installation scripts. Story 003 automation scripts may follow similar organization pattern.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <ubuntu-linux>
+        <package name="grim" version="latest" source="ubuntu-repos">Wayland screenshot utility using wlr-screencopy protocol</package>
+        <package name="slurp" version="latest" source="ubuntu-repos">Region selection tool for Wayland compositors</package>
+        <package name="wl-clipboard" version="latest" source="ubuntu-repos">Wayland clipboard utilities (wl-copy, wl-paste)</package>
+        <package name="ydotool" version="latest" source="ubuntu-repos-or-source">Generic input automation tool for Wayland (from Ubuntu Universe or build from source)</package>
+      </ubuntu-linux>
+      <system-dependencies>
+        <dependency name="systemd" version="latest">Service manager - required for ydotoold daemon service</dependency>
+        <dependency name="bash" version="4.0+">Shell interpreter for all automation and helper scripts</dependency>
+        <dependency name="coreutils" version="latest">Basic system utilities (stat, echo, mkdir, etc.) for validation scripts</dependency>
+      </system-dependencies>
+      <runtime-dependencies>
+        <dependency name="Wayland compositor (KWin)" version="from Story 002">Active Wayland session with wlr-screencopy protocol support</dependency>
+        <dependency name="WAYLAND_DISPLAY environment variable" version="n/a">Set by Story 002 Wayland session configuration</dependency>
+        <dependency name="User aiceo with UID 1000" version="from Story 001">Required for ydotool socket path and permissions</dependency>
+        <dependency name="uinput kernel module" version="kernel-provided">Required by ydotoold for input device simulation</dependency>
+      </runtime-dependencies>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Story 002 (Wayland) MUST be completed first - ydotool requires active Wayland session with WAYLAND_DISPLAY environment variable set.</constraint>
+    <constraint>User 'aiceo' must exist and have proper permissions - all automation tools run as this user, not root.</constraint>
+    <constraint>ydotool may require build from source if not available in Ubuntu repos - must be Wayland-compatible version.</constraint>
+    <constraint>ydotoold daemon MUST run as same user as Wayland session (aiceo) - systemd service should use User=aiceo directive.</constraint>
+    <constraint>All tools must be Wayland-native - NO X11 dependencies allowed (validation: ldd | grep x11 must return empty).</constraint>
+    <constraint>Socket location is user-specific: /run/user/1000/ydotool.sock - hardcoded UID 1000 for 'aiceo' user.</constraint>
+    <constraint>grim requires compositor with wlr-screencopy-unstable-v1 protocol - KWin from Story 002 provides this.</constraint>
+    <constraint>Validation script must test all 6 acceptance criteria - automation of AC checks is mandatory.</constraint>
+    <constraint>Helper scripts should follow naming pattern: aiceo-* prefix for consistency with platform branding.</constraint>
+    <constraint>All scripts must use bash shebang and set -euo pipefail for error handling consistency with existing codebase.</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>ydotool CLI</name>
+      <kind>command-line interface</kind>
+      <signature>ydotool type &lt;text&gt; | ydotool click [--button=N] &lt;x&gt; &lt;y&gt;</signature>
+      <path>External tool: /usr/bin/ydotool (to be installed)</path>
+    </interface>
+    <interface>
+      <name>grim screenshot</name>
+      <kind>command-line interface</kind>
+      <signature>grim &lt;output-file&gt; | grim -g "&lt;geometry&gt;" &lt;output-file&gt;</signature>
+      <path>External tool: /usr/bin/grim (to be installed)</path>
+    </interface>
+    <interface>
+      <name>slurp region selector</name>
+      <kind>command-line interface</kind>
+      <signature>slurp [-p for window mode]</signature>
+      <path>External tool: /usr/bin/slurp (to be installed)</path>
+    </interface>
+    <interface>
+      <name>wl-clipboard</name>
+      <kind>command-line interface</kind>
+      <signature>wl-copy | wl-paste</signature>
+      <path>External tool: /usr/bin/wl-copy, /usr/bin/wl-paste (to be installed)</path>
+    </interface>
+    <interface>
+      <name>ydotoold daemon socket</name>
+      <kind>unix domain socket</kind>
+      <signature>/run/user/1000/ydotool.sock</signature>
+      <path>Created by ydotoold systemd service</path>
+    </interface>
+    <interface>
+      <name>WAYLAND_DISPLAY environment</name>
+      <kind>environment variable</kind>
+      <signature>export WAYLAND_DISPLAY=wayland-0</signature>
+      <path>Set by ai-ceo-os/wayland/06-configure-wayland-session.sh</path>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>
+Testing follows Story 002 validation pattern (ai-ceo-os/wayland/test-wayland.sh). All automation tests must be automated bash scripts with clear PASS/FAIL output. Test script must use set -euo pipefail for error handling and exit 1 on any failure. Each acceptance criterion requires at least one automated test. Tests should provide clear diagnostic output for troubleshooting. Manual testing is permitted only for interactive features (slurp region selection) - all other tests must be fully automated.
+    </standards>
+    <locations>
+      <location>/home/aiceo/test-automation.sh - Primary validation script (Task 4.1) testing all 6 acceptance criteria</location>
+      <location>/usr/local/bin/aiceo-screenshot - Helper script with embedded validation (exit codes indicate success/failure)</location>
+      <location>/usr/local/bin/aiceo-input-helper - Helper script with embedded validation (exit codes indicate success/failure)</location>
+      <location>ai-ceo-os/automation/ - Directory for Story 003 installation and test scripts (following Story 002 pattern)</location>
+    </locations>
+    <ideas>
+      <test-idea ac="AC-1">
+        <name>ydotool daemon running on boot</name>
+        <approach>Check systemctl status ydotool returns active (running), verify socket exists at /run/user/1000/ydotool.sock, check journalctl -u ydotool for errors</approach>
+        <script>test-automation.sh</script>
+      </test-idea>
+      <test-idea ac="AC-2">
+        <name>Keyboard input injection</name>
+        <approach>Verify ydotool type command exists and runs without error (full GUI validation deferred to integration tests with Story 004 VNC)</approach>
+        <script>test-automation.sh</script>
+      </test-idea>
+      <test-idea ac="AC-3">
+        <name>Mouse click injection</name>
+        <approach>Verify ydotool click command exists and runs without error (full GUI validation deferred to integration tests with Story 004 VNC)</approach>
+        <script>test-automation.sh</script>
+      </test-idea>
+      <test-idea ac="AC-4">
+        <name>Screenshot capture functional</name>
+        <approach>Execute grim /tmp/test.png, verify file created with size >10KB, check resolution matches 1920x1080, verify slurp command exists</approach>
+        <script>test-automation.sh</script>
+      </test-idea>
+      <test-idea ac="AC-5">
+        <name>Clipboard operations functional</name>
+        <approach>Echo test string, pipe to wl-copy, retrieve with wl-paste, verify contents match original string</approach>
+        <script>test-automation.sh</script>
+      </test-idea>
+      <test-idea ac="AC-6">
+        <name>No X11 dependencies</name>
+        <approach>Run ldd on ydotool, grim, slurp, wl-copy binaries, grep for x11 (case insensitive), verify empty output for all tools</approach>
+        <script>test-automation.sh</script>
+      </test-idea>
+      <test-idea ac="Integration">
+        <name>Helper scripts functional</name>
+        <approach>Test aiceo-screenshot creates valid PNG files, test aiceo-input-helper wrapper functions correctly, verify all scripts executable and in PATH</approach>
+        <script>test-automation.sh or manual validation</script>
+      </test-idea>
+      <test-idea ac="Story 004 Integration">
+        <name>Automation visible over VNC stream</name>
+        <approach>Deferred to Story 004 - verify ydotool input and grim screenshots work correctly when viewing desktop via VNC</approach>
+        <script>Story 004 integration tests</script>
+      </test-idea>
+    </ideas>
+  </tests>
+</story-context>

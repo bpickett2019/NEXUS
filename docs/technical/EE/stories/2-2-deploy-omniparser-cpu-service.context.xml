@@ -1,0 +1,223 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>2</storyId>
+    <title>Deploy OmniParser CPU Service</title>
+    <status>drafted</status>
+    <generatedAt>2025-11-15</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/technical/EE/stories/2-2-deploy-omniparser-cpu-service.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>a developer</asA>
+    <iWant>OmniParser deployed on Hetzner CCX22 CPU server</iWant>
+    <soThat>agents can parse UI elements in 10ms with zero GPU cost</soThat>
+    <tasks>
+      - Provision Hetzner CCX22 Server (AC: #1)
+      - Install System Dependencies (AC: #1, #2)
+      - Deploy OmniParser Application (AC: #2)
+      - Create FastAPI Service (AC: #3)
+      - Configure Systemd Service (AC: #2)
+      - Integration and Performance Testing (AC: #3, #4)
+      - Create OmniParser Client Library (AC: #3)
+      - Documentation and Monitoring (AC: #2, #4)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">
+      <title>Server Provisioning Complete</title>
+      <requirements>
+        - Hetzner CCX22 server provisioned (4 vCPU, 16GB RAM, CPU-only)
+        - Ubuntu 22.04 LTS installed and configured
+        - SSH access configured with key-based authentication
+        - Firewall configured (port 8000 open for API, port 22 for SSH)
+      </requirements>
+    </criterion>
+    <criterion id="AC2">
+      <title>OmniParser Service Deployed</title>
+      <requirements>
+        - Python 3.11+ environment configured
+        - OmniParser from Microsoft Research installed (CPU-optimized)
+        - FastAPI service running on port 8000
+        - Service configured as systemd unit for auto-restart
+        - Health check endpoint `/health` returns 200 OK
+      </requirements>
+    </criterion>
+    <criterion id="AC3">
+      <title>API Functionality Verified</title>
+      <requirements>
+        - POST `/parse` endpoint accepts screenshot bytes (multipart/form-data)
+        - Response format: {"elements": [{"type": "button", "box": [x1, y1, x2, y2], "text": "Submit"}]}
+        - Performance: ≤10ms per parse (CPU-based)
+        - Capacity: 100+ agents per server validated through load testing
+        - Error handling for malformed requests and oversized images
+      </requirements>
+    </criterion>
+    <criterion id="AC4">
+      <title>Integration Testing Complete</title>
+      <requirements>
+        - Can send Wayland screenshots (via grim) and receive parsed UI elements
+        - Output compatible with Qwen2.5-VL-7B input format (Stage 2 vision pipeline)
+        - Server costs verified: $43/month ≈ $0.86/agent for 50 agents
+      </requirements>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-002.md</path>
+        <title>Epic Technical Specification: Self-Hosted AI Inference Layer</title>
+        <section>Overview and System Architecture Alignment</section>
+        <snippet>Defines the 3-Layer AI Architecture with OmniParser as Stage 1 (CPU-based UI element detection on Hetzner CCX22, ~10ms latency) and Qwen2.5-VL-7B as Stage 2 (vision-language action prediction). Total cost: $12.18/agent/month achieving 75% cost reduction vs serverless.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/PRD.md</path>
+        <title>AI CEO - Product Requirements Document</title>
+        <section>Executive Summary and Project Classification</section>
+        <snippet>Describes AI CEO as autonomous AI agent platform with desktop automation system built on Ubuntu 22.04 foundation. Multi-model vision system for UI understanding and action execution, targeting non-technical business owners.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>AI CEO - Decision Architecture Document</title>
+        <section>Executive Summary and Multi-cloud Strategy</section>
+        <snippet>Multi-cloud infrastructure: Hetzner Cloud for cost efficiency (90% margins) and AWS for HIPAA compliance. LangGraph + Pinecone + PostgreSQL stack with hybrid orchestration architecture.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/stories/2-2-deploy-omniparser-cpu-service.md</path>
+        <title>Story 2.2: Deploy OmniParser CPU Service</title>
+        <section>Dev Notes - Architecture Context</section>
+        <snippet>2-Stage Vision Pipeline implementation. Stage 1 (OmniParser): Fast UI element detection on CPU (~10ms), identifies buttons, text fields, dropdowns with bounding boxes. CPU-based = zero GPU cost. Output feeds into Stage 2 (Qwen) for vision-language reasoning.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>ai-ceo-os/vnc/wayvnc.service</path>
+        <kind>systemd-service</kind>
+        <symbol>wayvnc.service</symbol>
+        <lines>1-18</lines>
+        <reason>Reference systemd service pattern for similar daemon (wayvnc). Shows User=aiceo, Environment variables, ExecStart pattern, Restart=always configuration that should be replicated for omniparser.service</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/automation/aiceo-screenshot</path>
+        <kind>helper-script</kind>
+        <symbol>aiceo-screenshot</symbol>
+        <lines>N/A</lines>
+        <reason>Existing screenshot utility using grim for Wayland screenshots. OmniParser client will use this to capture screenshots for parsing. Integration point for Stage 1 of vision pipeline.</reason>
+      </artifact>
+      <artifact>
+        <path>docs/technical/EE/stories/2-1-provision-hetzner-gpu-server-and-install-vllm.md</path>
+        <kind>story-reference</kind>
+        <symbol>Story 2.1</symbol>
+        <lines>N/A</lines>
+        <reason>Related story for Hetzner provisioning patterns. Story 2.1 provisions GPU server (CCX43), this story provisions CPU server (CCX22). Similar Hetzner Cloud API usage and server setup patterns.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <python>
+        <package name="fastapi" version="0.121.1" required="true">FastAPI web framework for HTTP API endpoints</package>
+        <package name="uvicorn" version="latest" required="true">ASGI server for running FastAPI application</package>
+        <package name="python-multipart" version="latest" required="true">Multipart form-data parsing for file uploads</package>
+        <package name="httpx" version="latest" required="true">Async HTTP client for OmniParser client library</package>
+        <package name="pydantic" version="latest" required="true">Data validation and serialization for API responses</package>
+      </python>
+      <system>
+        <package name="python3.11" required="true">Python 3.11+ runtime</package>
+        <package name="git" required="true">For cloning OmniParser repository</package>
+        <package name="build-essential" required="false">Compiler tools if needed for dependencies</package>
+      </system>
+      <external>
+        <service name="OmniParser" source="https://github.com/microsoft/OmniParser" required="true">Microsoft Research UI parsing model (CPU-optimized)</service>
+        <service name="Hetzner Cloud API" required="true">For CCX22 server provisioning</service>
+      </external>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>All service code must run as non-root user 'omniparser' for security isolation</constraint>
+    <constraint>API must validate file uploads: max 10MB size, image format validation (PNG/JPEG only)</constraint>
+    <constraint>Service must achieve ≤10ms P95 latency for UI parsing on CPU (performance requirement)</constraint>
+    <constraint>Systemd service must auto-restart on failure with RestartSec=3 for reliability</constraint>
+    <constraint>FastAPI service must bind to 0.0.0.0:8000 for network accessibility</constraint>
+    <constraint>Firewall must allow only ports 22 (SSH) and 8000 (API), deny all other traffic</constraint>
+    <constraint>Client library must use 100ms timeout to prevent hanging on slow responses</constraint>
+    <constraint>All paths in client library and documentation must be project-relative (not absolute)</constraint>
+    <constraint>Load testing must validate 100+ concurrent requests without degradation</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>POST /parse</name>
+      <kind>REST endpoint</kind>
+      <signature>
+        Request: multipart/form-data with 'file' field (screenshot bytes)
+        Response: {"elements": [{"type": str, "box": [x1, y1, x2, y2], "text": str, "confidence": float}], "parse_duration_ms": float}
+        Status Codes: 200 OK, 413 File Too Large, 422 Validation Error, 500 Internal Error
+      </signature>
+      <path>docs/technical/EE/stories/2-2-deploy-omniparser-cpu-service.md:188-205</path>
+    </interface>
+    <interface>
+      <name>GET /health</name>
+      <kind>REST endpoint</kind>
+      <signature>
+        Request: None
+        Response: {"status": "healthy", "service": "omniparser"}
+        Status Codes: 200 OK
+      </signature>
+      <path>docs/technical/EE/stories/2-2-deploy-omniparser-cpu-service.md:184-186</path>
+    </interface>
+    <interface>
+      <name>OmniParserClient.parse_screenshot()</name>
+      <kind>Python async method</kind>
+      <signature>
+        async def parse_screenshot(self, screenshot_bytes: bytes) -> List[Dict]
+        Returns: List of UI elements with type, box coordinates, text, confidence
+        Raises: httpx.TimeoutException (>100ms), Exception (other errors)
+      </signature>
+      <path>docs/technical/EE/stories/2-2-deploy-omniparser-cpu-service.md:248-264</path>
+    </interface>
+    <interface>
+      <name>OmniParserClient.health_check()</name>
+      <kind>Python async method</kind>
+      <signature>
+        async def health_check(self) -> bool
+        Returns: True if service is healthy (200 OK), False otherwise
+      </signature>
+      <path>docs/technical/EE/stories/2-2-deploy-omniparser-cpu-service.md:266-273</path>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>
+Testing approach follows integration and performance testing patterns. Load testing validates capacity (100+ concurrent requests) and latency (≤10ms P95). Integration tests verify API contract compliance, error handling, and Stage 2 vision pipeline compatibility. Unit tests for client library cover retry logic, timeout handling, and async HTTP operations. Testing frameworks: pytest for Python unit tests, httpx/asyncio for load testing, manual verification for systemd service reliability.
+    </standards>
+    <locations>
+      <location>backend/app/tests/test_omniparser_client.py - Unit tests for Python client library</location>
+      <location>scripts/test_omniparser_load.py - Load testing script for performance validation</location>
+      <location>Manual testing on Hetzner CCX22 server for systemd service, firewall rules, API endpoints</location>
+    </locations>
+    <ideas>
+      <test criterion="AC1">
+        <description>Verify Hetzner CCX22 server provisioning: SSH connectivity, firewall rules (ports 22, 8000), Ubuntu 22.04 version</description>
+      </test>
+      <test criterion="AC2">
+        <description>Test systemd service: auto-start on boot, auto-restart on failure, runs as 'omniparser' user, GET /health returns 200 OK</description>
+      </test>
+      <test criterion="AC3">
+        <description>API functionality tests: POST /parse with valid PNG/JPEG, file size validation (reject >10MB), malformed request handling (413, 422 status codes), response format validation (elements array with type/box/text/confidence fields)</description>
+      </test>
+      <test criterion="AC3">
+        <description>Performance validation: Run load test script with 100 concurrent requests, measure P95 latency (must be ≤10ms), verify parse_duration_ms in response</description>
+      </test>
+      <test criterion="AC4">
+        <description>Integration test: Capture Wayland screenshot using grim, send to /parse endpoint, verify response contains bounding boxes, validate output format compatible with Qwen2.5-VL-7B Stage 2 input</description>
+      </test>
+      <test criterion="AC4">
+        <description>Cost verification: Confirm Hetzner CCX22 pricing ($43/month), calculate per-agent cost for 50 agents ($0.86/agent), document in deployment guide</description>
+      </test>
+      <test criterion="AC3">
+        <description>Client library unit tests: Test async parse_screenshot() with mock responses, verify 100ms timeout behavior, test retry logic on transient failures, validate error handling (TimeoutException, HTTP errors)</description>
+      </test>
+    </ideas>
+  </tests>
+</story-context>

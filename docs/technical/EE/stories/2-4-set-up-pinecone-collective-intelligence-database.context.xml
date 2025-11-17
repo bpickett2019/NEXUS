@@ -1,0 +1,192 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>4</storyId>
+    <title>Set Up Pinecone Collective Intelligence Database</title>
+    <status>drafted</status>
+    <generatedAt>2025-11-16</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/technical/EE/stories/2-4-set-up-pinecone-collective-intelligence-database.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>developer</asA>
+    <iWant>Pinecone vector database configured for collective intelligence</iWant>
+    <soThat>agents can learn from successful workflows across 1000+ businesses</soThat>
+    <tasks>
+      <task id="1" name="Pinecone Account Setup">
+        <subtask id="1.1">Create Pinecone serverless account at pinecone.io</subtask>
+        <subtask id="1.2">Generate and securely store API key</subtask>
+        <subtask id="1.3">Create primary index with 1536 dimensions, cosine metric</subtask>
+        <subtask id="1.4">Configure namespaces: action-history-{tenant_id}, collective-intelligence, customer-context-{tenant_id}</subtask>
+      </task>
+      <task id="2" name="Embedding Model Setup">
+        <subtask id="2.1">Set up OpenAI API access for text-embedding-3-small model</subtask>
+        <subtask id="2.2">Create backend/app/services/embedding_service.py with embed_text() method</subtask>
+        <subtask id="2.3">Test embedding generation with sample text</subtask>
+        <subtask id="2.4">Validate embedding dimensions (1536) match Pinecone index</subtask>
+      </task>
+      <task id="3" name="Pinecone Client Service Development">
+        <subtask id="3.1">Create backend/app/services/pinecone_client.py with PineconeClient class</subtask>
+        <subtask id="3.2">Implement save_action_embedding(action: AgentAction) method</subtask>
+        <subtask id="3.3">Implement query_similar_patterns(task_description: str, tenant_id: str) method with RAG</subtask>
+        <subtask id="3.4">Implement save_collective_pattern(pattern_data: dict) method for cross-tenant learning</subtask>
+        <subtask id="3.5">Add retry logic with exponential backoff (3 attempts)</subtask>
+        <subtask id="3.6">Add error handling and logging (structlog)</subtask>
+      </task>
+      <task id="4" name="Database Schema Implementation">
+        <subtask id="4.1">Define metadata schema for workflow vectors</subtask>
+        <subtask id="4.2">Define metadata schema for business pattern vectors</subtask>
+        <subtask id="4.3">Define metadata schema for error resolution vectors</subtask>
+        <subtask id="4.4">Implement anonymization logic for collective intelligence embeddings (no PII)</subtask>
+      </task>
+      <task id="5" name="Integration Testing">
+        <subtask id="5.1">Test storing action embeddings with save_action_embedding()</subtask>
+        <subtask id="5.2">Test semantic search with query_similar_patterns()</subtask>
+        <subtask id="5.3">Test namespace filtering (tenant-isolated vs. cross-tenant)</subtask>
+        <subtask id="5.4">Test metadata filtering (e.g., success_rate >= 0.90)</subtask>
+        <subtask id="5.5">Verify tenant data isolation (can't query other tenant's action history)</subtask>
+      </task>
+      <task id="6" name="Cost Validation and Documentation">
+        <subtask id="6.1">Calculate estimated cost for 1000 agents</subtask>
+        <subtask id="6.2">Document Pinecone integration in docs/pinecone-integration.md</subtask>
+        <subtask id="6.3">Add environment variables to .env.example: PINECONE_API_KEY, PINECONE_ENVIRONMENT, PINECONE_INDEX_NAME</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="1" name="Pinecone Account and Index Creation">
+      <requirement>Pinecone serverless account created with valid API key</requirement>
+      <requirement>Primary index created with 1536 dimensions (text-embedding-3-small compatible)</requirement>
+      <requirement>Cosine similarity metric configured for semantic matching</requirement>
+      <requirement>Namespaces defined: action-history-{tenant_id}, collective-intelligence, customer-context-{tenant_id}</requirement>
+    </criterion>
+    <criterion id="2" name="Embedding Model Integration">
+      <requirement>Embedding model configured: OpenAI text-embedding-3-small or equivalent</requirement>
+      <requirement>Dimension: 1536 vectors</requirement>
+      <requirement>Test embeddings generated successfully</requirement>
+      <requirement>Embedding service created in backend/app/services/embedding_service.py</requirement>
+    </criterion>
+    <criterion id="3" name="Pinecone Client Service">
+      <requirement>backend/app/services/pinecone_client.py created with methods: save_action_embedding, query_similar_patterns, save_collective_pattern</requirement>
+      <requirement>Retry logic and error handling implemented</requirement>
+      <requirement>Connection pooling configured</requirement>
+    </criterion>
+    <criterion id="4" name="Database Schema and Metadata">
+      <requirement>Workflow vectors schema: successful task sequences with metadata</requirement>
+      <requirement>Business pattern vectors: industry-specific workflows</requirement>
+      <requirement>Error resolution vectors: recovery strategies for common failures</requirement>
+      <requirement>Metadata fields: business_type, task_type, success_rate, timestamp, platform, anonymized</requirement>
+    </criterion>
+    <criterion id="5" name="RAG Retrieval Testing">
+      <requirement>Can store workflow patterns via upsert()</requirement>
+      <requirement>Can retrieve similar patterns via query() with semantic search</requirement>
+      <requirement>Namespace filtering works correctly (tenant isolation)</requirement>
+      <requirement>Metadata filtering works (e.g., success_rate >= 0.90)</requirement>
+    </criterion>
+    <criterion id="6" name="Cost Validation">
+      <requirement>Estimated cost: ~$0.10/agent/month for vector storage</requirement>
+      <requirement>Serverless pricing validated for 1000+ agents scale</requirement>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>Architecture Documentation</title>
+        <section>Pinecone Semantic Memory Pattern (Lines 714-783)</section>
+        <snippet>Defines PineconeClient service abstraction with save_action_embedding, query_similar_patterns methods. Two-index strategy: action-history (tenant-specific) and collective-intelligence (cross-tenant, anonymized). Embedding strategy combines action description, outcome, and context for semantic richness.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>Architecture Documentation</title>
+        <section>Pinecone Data Flow (Lines 786-853)</section>
+        <snippet>Complete end-to-end example showing RAG retrieval flow: LangGraph queries Pinecone for semantic patterns, retrieves proven workflows from 1000+ tenants, uses learned patterns for task execution, saves successful workflows back to collective intelligence index.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>Architecture Documentation</title>
+        <section>Pinecone Integration Requirements (Lines 858-928)</section>
+        <snippet>Implementation patterns and constraints: ALL Pinecone access through PineconeClient service, action embeddings MUST include outcome + context, collective intelligence embeddings MUST be anonymized (no PII), namespace isolation strategy for tenant data vs shared data.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/PRD.md</path>
+        <title>Product Requirements Document</title>
+        <section>3-Layer Intelligence Architecture (Lines 163-245)</section>
+        <snippet>Layer 3: Application Knowledge with Pinecone collective intelligence. Stores action patterns, workflow templates, timing insights. RAG integration for pattern retrieval before task execution. Network effects: more users = more patterns = smarter agents.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-002.md</path>
+        <title>Epic 2 Technical Specification</title>
+        <section>Layer 3: Collective Intelligence (Lines 65-71)</section>
+        <snippet>Pinecone serverless deployment for workflow vectors, business patterns, error resolutions. RAG retrieval before task execution. Estimated cost: ~$0.10/agent/month. Purpose-built for storing successful workflows across all businesses.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <!-- No existing backend code found - this story creates the initial implementation -->
+    </code>
+    <dependencies>
+      <node>
+        <!-- Frontend dependencies from package.json -->
+      </node>
+      <python>
+        <package name="pinecone-client" version="3.0.3" required="true">Official Pinecone SDK for Python, serverless indexes</package>
+        <package name="openai" version="1.6.1" required="true">For text-embedding-3-small embeddings API</package>
+        <package name="structlog" required="true">Structured logging for error handling and debugging</package>
+      </python>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architectural">ALL Pinecone access MUST go through PineconeClient service abstraction - never call Pinecone API directly</constraint>
+    <constraint type="data">Action embeddings MUST include outcome + context for semantic richness (format: "description | outcome | context")</constraint>
+    <constraint type="privacy">Collective intelligence embeddings MUST be anonymized - no tenant/customer PII allowed</constraint>
+    <constraint type="isolation">Query filters MUST isolate tenant data (action-history namespace) vs. shared data (collective-intelligence namespace)</constraint>
+    <constraint type="namespace">Namespace strategy: action-history-{tenant_id} (tenant-specific) vs. collective-intelligence (global, anonymized)</constraint>
+    <constraint type="integration">LangGraph Coordinator will query Pinecone for RAG - PineconeClient must support this integration</constraint>
+    <constraint type="integration">VM Agents NEVER access Pinecone directly - only via LangGraph coordinator</constraint>
+    <constraint type="error-handling">Retry logic with exponential backoff (3 attempts) required for all Pinecone operations</constraint>
+    <constraint type="error-handling">Fallback: If Pinecone unavailable, agents continue without pattern retrieval (degraded mode)</constraint>
+    <constraint type="logging">Structured logging with structlog for all operations and errors</constraint>
+    <constraint type="file-structure">New files: backend/app/services/pinecone_client.py, backend/app/services/embedding_service.py</constraint>
+    <constraint type="environment">Environment variables: PINECONE_API_KEY, PINECONE_ENVIRONMENT, PINECONE_INDEX_NAME, OPENAI_API_KEY</constraint>
+  </constraints>
+  <interfaces>
+    <interface name="PineconeClient.save_action_embedding" kind="Python class method">
+      <signature>async def save_action_embedding(self, action: AgentAction) -> None</signature>
+      <path>backend/app/services/pinecone_client.py</path>
+      <description>Store agent action as vector embedding in action-history index with tenant isolation</description>
+    </interface>
+    <interface name="PineconeClient.query_similar_patterns" kind="Python class method">
+      <signature>async def query_similar_patterns(self, task_description: str, tenant_id: str) -> List[dict]</signature>
+      <path>backend/app/services/pinecone_client.py</path>
+      <description>Semantic search for similar successful patterns from collective intelligence index</description>
+    </interface>
+    <interface name="PineconeClient.save_collective_pattern" kind="Python class method">
+      <signature>async def save_collective_pattern(self, pattern_data: dict) -> None</signature>
+      <path>backend/app/services/pinecone_client.py</path>
+      <description>Store anonymized cross-tenant patterns in collective-intelligence index</description>
+    </interface>
+    <interface name="EmbeddingService.embed_text" kind="Python class method">
+      <signature>async def embed_text(self, text: str) -> List[float]</signature>
+      <path>backend/app/services/embedding_service.py</path>
+      <description>Generate 1536-dimension vector embedding using OpenAI text-embedding-3-small</description>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>Use pytest for all Python tests. Target 80% code coverage. Test async methods with pytest-asyncio. Mock external services (Pinecone API, OpenAI API) using pytest-mock. Use structlog for test logging. Follow AAA pattern (Arrange, Act, Assert). Test both success and error paths including retry logic.</standards>
+    <locations>backend/tests/services/test_pinecone_client.py, backend/tests/services/test_embedding_service.py</locations>
+    <ideas>
+      <test_idea ac="1">Test Pinecone account setup: verify API key validation, index creation with correct dimensions (1536), cosine metric configuration, namespace creation</test_idea>
+      <test_idea ac="2">Test embedding generation: verify text-embedding-3-small integration, 1536-dimension output validation, error handling for API failures</test_idea>
+      <test_idea ac="3">Test PineconeClient methods: save_action_embedding with tenant isolation, query_similar_patterns with RAG retrieval, save_collective_pattern with anonymization, retry logic with exponential backoff, connection pooling</test_idea>
+      <test_idea ac="4">Test metadata schemas: workflow vectors with required fields, business pattern vectors, error resolution vectors, anonymization verification (no PII leakage)</test_idea>
+      <test_idea ac="5">Test RAG retrieval: upsert operations, semantic query with cosine similarity, namespace filtering (tenant isolation), metadata filtering (success_rate >= 0.90), verify tenant data isolation</test_idea>
+      <test_idea ac="6">Test cost validation: calculate storage costs for 1000 agents, verify serverless pricing assumptions, validate cost per operation</test_idea>
+      <test_idea type="integration">End-to-end test: store action embedding → query similar patterns → verify RAG retrieval works correctly across namespaces</test_idea>
+      <test_idea type="error">Test degraded mode: verify agents continue without pattern retrieval when Pinecone unavailable</test_idea>
+    </ideas>
+  </tests>
+</story-context>

@@ -1,0 +1,39 @@
+# wayvnc configuration file
+# Location: /home/aiceo/.config/wayvnc/config
+
+# Security: Bind to localhost only (127.0.0.1)
+# SSH tunnel required for remote access
+address=127.0.0.1
+port=5900
+
+# Enable clipboard support
+enable_clipboard=true
+
+# Output selection (auto-detect)
+output=
+
+# Performance settings
+# These can be adjusted based on network conditions
+# Lower values = better quality, higher bandwidth
+# Higher values = lower quality, lower bandwidth
+
+# VNC encoding (tight is good balance of quality/bandwidth)
+# Options: tight, zrle, hextile, raw
+encodings=tight
+
+# JPEG quality for tight encoding (0-9, higher = better quality)
+# 6-8 recommended for good quality/bandwidth balance
+quality=7
+
+# Compression level (0-9, higher = better compression, more CPU)
+# 2-4 recommended for good balance
+compression_level=2
+
+# Frame rate limit (0 = unlimited)
+# 30 FPS is target for smooth viewing
+max_rate=30
+
+# Logging
+# Options: quiet, error, warning, info, debug, trace
+# Use 'info' for normal operation, 'debug' for troubleshooting
+log_level=info

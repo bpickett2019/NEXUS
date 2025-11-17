@@ -1,0 +1,243 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>001</epicId>
+    <storyId>001.001</storyId>
+    <title>Minimal Ubuntu 22.04 LTS Base</title>
+    <status>approved</status>
+    <generatedAt>2025-11-13</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/technical/EE/stories/001-minimal-ubuntu-base.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>platform engineer</asA>
+    <iWant>a bootable Ubuntu 22.04 LTS base system with SSH access and basic networking</iWant>
+    <soThat>I can build the AI CEO OS automation stack on a secure, stable foundation</soThat>
+    <tasks>
+- Task 1: Prepare Installation Environment (AC: #6)
+  - 1.1: Boot into Ubuntu 22.04 Server ISO environment
+  - 1.2: Verify internet connectivity
+  - 1.3: Partition disk: 512MB EFI + root partition
+  - 1.4: Format partitions: EFI as FAT32, root as ext4
+  - 1.5: Mount filesystems
+
+- Task 2: Install Base System (AC: #7)
+  - 2.1: Install Ubuntu base system using debootstrap or Ubuntu Server installer
+  - 2.2: Generate fstab with UUID-based mounts
+  - 2.3: Verify fstab entries
+
+- Task 3: Configure System in chroot (AC: #8)
+  - 3.1: Enter chroot environment
+  - 3.2-3.6: Set timezone, locale, hostname, hosts file
+
+- Task 4: Install and Configure GRUB Bootloader (AC: #1)
+  - 4.1-4.4: Install GRUB packages, configure UEFI boot
+
+- Task 5: Configure Networking (AC: #3)
+  - 5.1-5.3: Install and enable NetworkManager
+
+- Task 6: Install and Configure SSH (AC: #2)
+  - 6.1-6.4: Install OpenSSH, configure key-only auth
+
+- Task 7: Create User and Configure Sudo (AC: #4)
+  - 7.1-7.6: Create aiceo user with passwordless sudo
+
+- Task 8: Configure Time Synchronization (AC: #8)
+  - 8.1-8.2: Enable systemd-timesyncd
+
+- Task 9: Exit Chroot and Unmount
+  - 9.1-9.3: Clean exit and reboot preparation
+
+- Task 10: Verification and Testing (AC: all)
+  - 10.1-10.8: Comprehensive testing of all acceptance criteria
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+AC-001: System boots to login prompt within 30 seconds of power-on
+
+AC-002: SSH access works with ed25519 key-based authentication (password auth disabled)
+
+AC-003: Network connectivity verified (ping 8.8.8.8 succeeds, DNS resolution works)
+
+AC-004: User 'aiceo' can execute sudo commands without password prompt
+
+AC-005: All systemd services start successfully (zero failed units on boot)
+
+AC-006: Disk properly partitioned: /boot (512MB EFI), / (remaining space)
+
+AC-007: All required base packages installed and functional: base, linux, linux-firmware, grub, openssh, sudo, networkmanager
+
+AC-008: Time synchronization active via systemd-timesyncd
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/technical/EE/PRD.md</path>
+        <title>AI CEO Product Requirements Document</title>
+        <section>Executive Summary</section>
+        <snippet>Built on Ubuntu 22.04 LTS foundation (AI CEO OS), each agent runs in a dedicated Wayland desktop environment with full application access. This OS-first approach provides total control—no browser limitations, no CAPTCHAs, no rate limits.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>AI CEO Decision Architecture Document</title>
+        <section>Setup Sequence - EPIC-001: AI CEO OS Foundation</section>
+        <snippet>Story 001: Minimal Ubuntu 22.04 Base (Day 1-2, 1.5 days) - Bootable Ubuntu system with SSH, networking, sudo user 'aiceo', UEFI boot, partitioned disk, systemd services, cloud-init. Prerequisites: Ubuntu 22.04 Server ISO OR Hetzner/AWS cloud instance.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/epic-001-ai-ceo-os.md</path>
+        <title>Epic 001: AI CEO OS Foundation</title>
+        <section>Epic Overview</section>
+        <snippet>AI CEO OS is the CRITICAL FOUNDATION that enables all agent automation capabilities. Without this custom Linux operating system, no agents can execute desktop automation, no VNC streaming is possible, and the entire platform cannot function.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Epic Technical Specification: AI CEO OS Foundation</title>
+        <section>System Architecture Alignment</section>
+        <snippet>Ubuntu 22.04 LTS minimal installation (Story 001) - Base system with UEFI boot, systemd, SSH access, cloud-init. Multi-Cloud Strategy: Hetzner Cloud (€5.83/month, 90% margins) + AWS EC2 (HIPAA BAA-compliant). SSH key-only auth, VNC localhost-only (SSH tunnel required).</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>ai-ceo-os/base/install.sh</path>
+        <kind>shell script</kind>
+        <symbol>Master installation orchestrator</symbol>
+        <lines>1-50</lines>
+        <reason>Main entry point for OS installation - orchestrates all installation tasks in sequence</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/base/scripts/01-partition.sh</path>
+        <kind>shell script</kind>
+        <symbol>Disk partitioning automation</symbol>
+        <lines>all</lines>
+        <reason>Implements Task 1 - creates EFI (512MB) and root partitions, formats and mounts filesystems</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/base/scripts/02-base-install.sh</path>
+        <kind>shell script</kind>
+        <symbol>Base system installation</symbol>
+        <lines>all</lines>
+        <reason>Implements Task 2 - runs pacstrap to install base, linux, linux-firmware packages and generates fstab</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/base/scripts/03-configure-chroot.sh</path>
+        <kind>shell script</kind>
+        <symbol>System configuration (Tasks 3-8)</symbol>
+        <lines>1-180</lines>
+        <reason>Runs inside chroot - configures timezone, locale, hostname, GRUB bootloader, networking, SSH, user account, sudo, time sync</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/base/scripts/10-validate.sh</path>
+        <kind>shell script</kind>
+        <symbol>Acceptance criteria validation</symbol>
+        <lines>1-170</lines>
+        <reason>Implements Task 10 - tests all 8 acceptance criteria (boot time, SSH config, network, sudo, services, disk, packages, time sync)</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/base/config/install-config.sh</path>
+        <kind>configuration</kind>
+        <symbol>Installation configuration variables</symbol>
+        <lines>all</lines>
+        <reason>Optional configuration overrides for installation (disk selection, hostname, SSH key)</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <system-packages ecosystem="Ubuntu 22.04 LTS (apt)">
+        <package name="linux-generic" version="latest" purpose="Linux kernel (installed via debootstrap + apt)"/>
+        <package name="linux-firmware" version="latest" purpose="Hardware firmware files"/>
+        <package name="grub-efi-amd64" version="latest" purpose="UEFI bootloader for x86_64"/>
+        <package name="efibootmgr" version="latest" purpose="EFI boot manager configuration"/>
+        <package name="network-manager" version="latest" purpose="Network management (DHCP)"/>
+        <package name="openssh-server" version="latest" purpose="SSH server (sshd) for remote access"/>
+        <package name="sudo" version="latest" purpose="Privilege escalation for aiceo user"/>
+      </system-packages>
+      <tools ecosystem="Ubuntu 22.04 LTS installation">
+        <tool name="debootstrap" purpose="Install Ubuntu base system from repository (installs jammy base)"/>
+        <tool name="chroot" purpose="Enter chroot environment for system configuration"/>
+        <tool name="blkid" purpose="Get UUID for fstab entries"/>
+        <tool name="parted" purpose="Disk partitioning tool (GPT partition tables)"/>
+        <tool name="apt-get" purpose="Package management (install GRUB, SSH, NetworkManager, etc.)"/>
+        <tool name="dpkg" purpose="Package validation (dpkg -l to check installed packages)"/>
+        <tool name="update-grub" purpose="Generate GRUB configuration (Ubuntu wrapper for grub-mkconfig)"/>
+      </tools>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architecture">Ubuntu 22.04 LTS chosen - stable LTS release with 5-year support, mature package ecosystem, excellent cloud provider support</constraint>
+    <constraint type="boot">UEFI boot required (not legacy BIOS) - all modern cloud providers (Hetzner, AWS) use UEFI for compatibility</constraint>
+    <constraint type="security">SSH keys only (ed25519) - password authentication completely disabled in sshd_config</constraint>
+    <constraint type="security">Passwordless sudo for 'aiceo' user - required for automation scripts, isolated user context prevents privilege escalation</constraint>
+    <constraint type="networking">NetworkManager over systemd-networkd - more flexible, handles DHCP, WiFi, VPN scenarios</constraint>
+    <constraint type="time">systemd-timesyncd over ntpd/chrony - lightweight, integrated with systemd, sufficient for VM use case</constraint>
+    <constraint type="packages">Minimal package set - reduces attack surface, only install what's needed for base functionality</constraint>
+    <constraint type="filesystem">UUID-based mounts in fstab - stable filesystem identification, not device names</constraint>
+    <constraint type="testing">All acceptance criteria must be validated on deployed infrastructure before story completion</constraint>
+    <constraint type="deployment">Must work on both Hetzner Cloud CX21/CX22 and AWS t3.medium instances - multi-cloud compatibility required</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>install.sh command-line interface</name>
+      <kind>Shell script invocation</kind>
+      <signature>./install.sh [TARGET_DISK=/dev/sdX] [SSH_PUBLIC_KEY="key-content"] [AICEO_HOSTNAME="hostname"]</signature>
+      <path>ai-ceo-os/base/install.sh</path>
+    </interface>
+    <interface>
+      <name>SSH access configuration</name>
+      <kind>System service</kind>
+      <signature>sshd service with PubkeyAuthentication yes, PasswordAuthentication no, PermitRootLogin no</signature>
+      <path>/etc/ssh/sshd_config</path>
+    </interface>
+    <interface>
+      <name>User sudo permissions</name>
+      <kind>System configuration</kind>
+      <signature>aiceo ALL=(ALL) NOPASSWD: ALL in /etc/sudoers.d/aiceo</signature>
+      <path>/etc/sudoers.d/aiceo</path>
+    </interface>
+    <interface>
+      <name>systemd services</name>
+      <kind>System management</kind>
+      <signature>NetworkManager.service, sshd.service, systemd-timesyncd.service all enabled and active</signature>
+      <path>/etc/systemd/system/</path>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>Manual system validation approach for OS infrastructure work (not unit testable). Comprehensive validation script (10-validate.sh) tests all acceptance criteria with automated pass/fail assertions. Uses systemd-analyze for boot time verification, grep for configuration validation, ping/DNS for network testing, and systemctl for service health checks. All tests are deterministic and repeatable on deployed infrastructure.</standards>
+    <locations>ai-ceo-os/base/scripts/10-validate.sh</locations>
+    <ideas>
+      <test-idea ac="AC-001">
+        <description>Boot time verification: Use systemd-analyze to measure kernel + userspace startup time, ensure total is less than 30 seconds</description>
+        <implementation>systemd-analyze | grep "Startup finished" - parse output and compare against 30s threshold</implementation>
+      </test-idea>
+      <test-idea ac="AC-002">
+        <description>SSH configuration validation: Verify PasswordAuthentication no, PubkeyAuthentication yes in sshd_config, check authorized_keys file exists with correct permissions (600)</description>
+        <implementation>grep sshd_config for settings, test file permissions with stat command</implementation>
+      </test-idea>
+      <test-idea ac="AC-003">
+        <description>Network connectivity: Verify both IP connectivity (ping 8.8.8.8) and DNS resolution (ping google.com) work correctly</description>
+        <implementation>ping -c 3 for both IP and domain name, check exit codes</implementation>
+      </test-idea>
+      <test-idea ac="AC-004">
+        <description>Passwordless sudo: Verify aiceo user can execute sudo commands without password prompt, check sudoers.d file has NOPASSWD directive</description>
+        <implementation>sudo -l -U aiceo | grep NOPASSWD, attempt sudo command execution</implementation>
+      </test-idea>
+      <test-idea ac="AC-005">
+        <description>Zero failed systemd services: Run systemctl --failed and verify count is 0</description>
+        <implementation>systemctl --failed --no-pager, parse output for "0 loaded units listed"</implementation>
+      </test-idea>
+      <test-idea ac="AC-006">
+        <description>Disk partitioning: Verify /boot is 512MB EFI partition (vfat), root partition exists and is mounted, check with lsblk and df</description>
+        <implementation>lsblk to verify partition layout, df -h to check mount points and sizes, blkid to verify filesystem types</implementation>
+      </test-idea>
+      <test-idea ac="AC-007">
+        <description>Required packages installed: Verify each required package (linux-generic, linux-firmware, grub-efi-amd64, openssh-server, sudo, network-manager) is installed via dpkg -l</description>
+        <implementation>dpkg -l &lt;package&gt; | grep "^ii" for each required package, check exit codes and status (ii = installed)</implementation>
+      </test-idea>
+      <test-idea ac="AC-008">
+        <description>Time synchronization: Verify systemd-timesyncd is active and NTP service is enabled via timedatectl</description>
+        <implementation>timedatectl status | grep "NTP service: active", verify system clock is synchronized</implementation>
+      </test-idea>
+    </ideas>
+  </tests>
+</story-context>

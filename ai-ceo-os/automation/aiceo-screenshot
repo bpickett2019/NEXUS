@@ -1,0 +1,35 @@
+#!/bin/bash
+# AI CEO OS - Screenshot Helper Script
+# Story 003: Task 3.1 - Wrapper for grim screenshot capture
+
+set -euo pipefail
+
+# Usage: aiceo-screenshot <output-path> [--region|--window]
+# Default: Full screen
+
+OUTPUT="${1:-/tmp/screenshot.png}"
+MODE="${2:-full}"
+
+case "$MODE" in
+  --region)
+    if grim -g "$(slurp)" "$OUTPUT"; then
+      echo "Screenshot saved to $OUTPUT"
+      exit 0
+    fi
+    ;;
+  --window)
+    if grim -g "$(slurp -p)" "$OUTPUT"; then
+      echo "Screenshot saved to $OUTPUT"
+      exit 0
+    fi
+    ;;
+  full|*)
+    if grim "$OUTPUT"; then
+      echo "Screenshot saved to $OUTPUT"
+      exit 0
+    fi
+    ;;
+esac
+
+echo "Screenshot failed"
+exit 1

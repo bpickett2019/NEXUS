@@ -1,0 +1,238 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>4</storyId>
+    <title>VNC Streaming</title>
+    <status>drafted</status>
+    <generatedAt>2025-11-14</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/bp/AI CEO/docs/technical/EE/stories/1-4-vnc-streaming.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>platform engineer</asA>
+    <iWant>wayvnc VNC server installed and streaming the Wayland desktop session</iWant>
+    <soThat>customers can watch their AI CEO agents work in real-time via browser-based VNC clients for trust-building</soThat>
+    <tasks>
+      <task id="1" acs="1,2">Install wayvnc package
+        <subtask id="1.1">Check wayvnc availability in Ubuntu 22.04 repos</subtask>
+        <subtask id="1.2">Add PPA if needed (e.g., ppa:swaywm/wayvnc or compile from source)</subtask>
+        <subtask id="1.3">Install wayvnc via apt or build from source</subtask>
+        <subtask id="1.4">Verify installation with wayvnc --version</subtask>
+      </task>
+      <task id="2" acs="1,2">Configure wayvnc systemd service
+        <subtask id="2.1">Create systemd service file /etc/systemd/system/wayvnc.service</subtask>
+        <subtask id="2.2">Configure service to run as user 'aiceo'</subtask>
+        <subtask id="2.3">Set WAYLAND_DISPLAY environment variable in service</subtask>
+        <subtask id="2.4">Configure wayvnc to bind to 127.0.0.1:5900 (localhost only)</subtask>
+        <subtask id="2.5">Reload systemd daemon</subtask>
+        <subtask id="2.6">Enable wayvnc service at boot</subtask>
+        <subtask id="2.7">Start wayvnc service and verify running</subtask>
+      </task>
+      <task id="3" acs="3">Create SSH tunnel helper script
+        <subtask id="3.1">Create /usr/local/bin/aiceo-vnc-tunnel script</subtask>
+        <subtask id="3.2">Script accepts local-port and remote-host arguments</subtask>
+        <subtask id="3.3">Script creates SSH tunnel with proper keepalive settings</subtask>
+        <subtask id="3.4">Make script executable (chmod +x)</subtask>
+        <subtask id="3.5">Test script with sample SSH connection</subtask>
+      </task>
+      <task id="4" acs="1,2,3,4,5,6">Create validation test script
+        <subtask id="4.1">Create validation script at ai-ceo-os/vnc/test-vnc.sh</subtask>
+        <subtask id="4.2">Test wayvnc service status (AC-1)</subtask>
+        <subtask id="4.3">Test VNC port listening on localhost (AC-2)</subtask>
+        <subtask id="4.4">Test SSH tunnel creation (AC-3)</subtask>
+        <subtask id="4.5">Test VNC connection and stream quality (AC-4, AC-5, AC-6)</subtask>
+        <subtask id="4.6">Measure latency and frame rate benchmarks</subtask>
+        <subtask id="4.7">Make test script executable</subtask>
+      </task>
+      <task id="5" acs="1,2,3,4,5,6">Document VNC streaming setup
+        <subtask id="5.1">Create ai-ceo-os/vnc/VNC-GUIDE.md with usage instructions</subtask>
+        <subtask id="5.2">Document SSH tunnel creation and usage</subtask>
+        <subtask id="5.3">Document supported VNC clients (TigerVNC, RealVNC, noVNC)</subtask>
+        <subtask id="5.4">Include latency optimization tips</subtask>
+        <subtask id="5.5">Include troubleshooting section (connection issues, black screen, latency)</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="1">wayvnc service running on boot via systemd
+      - systemctl status wayvnc returns "active (running)"
+      - No errors in journalctl -u wayvnc
+      - Service starts automatically after graphical.target
+    </criterion>
+    <criterion id="2">VNC server listening on localhost:5900
+      - Command ss -tln | grep 5900 shows LISTEN on 127.0.0.1:5900
+      - VNC port NOT exposed to internet (localhost binding only)
+      - Socket bound correctly after Wayland compositor starts
+    </criterion>
+    <criterion id="3">SSH tunnel helper script functional
+      - Script /usr/local/bin/aiceo-vnc-tunnel exists and is executable
+      - Creates working SSH tunnel: ssh -L 5901:localhost:5900 aiceo@vm-ip
+      - Tunnel remains stable during VNC session
+    </criterion>
+    <criterion id="4">Desktop stream visible in VNC client
+      - VNC client (TigerVNC, RealVNC, or noVNC) connects successfully via SSH tunnel
+      - Desktop rendering matches actual display (1920x1080 resolution)
+      - All visible windows and desktop elements appear in stream
+    </criterion>
+    <criterion id="5">Mouse cursor visible and responsive
+      - Mouse cursor position visible in VNC stream
+      - Cursor movement updates in real-time (less than 200ms latency)
+      - Cursor appearance matches system cursor theme
+    </criterion>
+    <criterion id="6">Stream latency acceptable for demo
+      - End-to-end latency less than 200ms (target: 100-150ms)
+      - Frame rate greater than or equal to 30 FPS for smooth viewing
+      - No significant lag during normal desktop operations
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Epic 001 Technical Specification</title>
+        <section>VNC Streaming Activation (Story 004)</section>
+        <snippet>wayvnc service starts via systemd, connects to Wayland compositor, listens on 127.0.0.1:5900 (localhost only). User creates SSH tunnel for access. Desktop stream visible with &lt;200ms latency target.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-001.md</path>
+        <title>Epic 001 Technical Specification</title>
+        <section>Non-Functional Requirements - VNC Stream Latency</section>
+        <snippet>Target: &lt;200ms end-to-end (VM to SSH tunnel to VNC client). p95 target: &lt;150ms for responsive demo experience. Frame rate: minimum 30 FPS for smooth viewing.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Technology Stack - VNC Infrastructure</section>
+        <snippet>noVNC 1.1.6 + wayvnc 0.9.1. Browser-based VNC client (noVNC) + Wayland VNC server (wayvnc) for streaming agent desktops. Required for agent visibility and trust-building.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Technology Stack - Real-time Communication</section>
+        <snippet>WebSockets (Native). Required for VNC streaming (noVNC), real-time agent status updates, bidirectional communication.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/epic-001-ai-ceo-os.md</path>
+        <title>Epic 001 - AI CEO OS</title>
+        <section>Story 004: VNC Streaming</section>
+        <snippet>wayvnc server running as systemd service, listening on localhost:5900. SSH tunnel helper script. Desktop stream includes all visible windows and cursor. Stream quality: minimum 30 FPS, &lt;200ms latency. Depends on Story 002 (Wayland compositor).</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>ai-ceo-os/automation/configure-ydotool-service.sh</path>
+        <kind>script</kind>
+        <symbol>systemd service configuration pattern</symbol>
+        <lines>29-48</lines>
+        <reason>Reference pattern for creating systemd service files. Shows proper User=aiceo, After=graphical.target, Restart=always configuration that should be replicated for wayvnc service.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/automation/create-helper-scripts.sh</path>
+        <kind>script</kind>
+        <symbol>helper script creation pattern</symbol>
+        <lines>1-50</lines>
+        <reason>Reference pattern for creating helper scripts in /usr/local/bin/. Shows proper permissions, structure, and documentation approach for SSH tunnel helper script.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/automation/test-automation.sh</path>
+        <kind>script</kind>
+        <symbol>validation test script pattern</symbol>
+        <lines>1-100</lines>
+        <reason>Reference pattern for creating comprehensive test scripts. Shows structure for testing service status, command availability, and functional validation.</reason>
+      </artifact>
+      <artifact>
+        <path>ai-ceo-os/wayland/test-wayland.sh</path>
+        <kind>script</kind>
+        <symbol>integration test pattern</symbol>
+        <lines>1-50</lines>
+        <reason>Shows how to test Wayland compositor dependencies. Relevant for verifying wayvnc can connect to KWin compositor before starting VNC service.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <system>
+        <package name="wayvnc" version="0.9.1+" ecosystem="apt/source">Wayland VNC server - may require PPA or source compilation</package>
+        <package name="libneatvnc" version="latest" ecosystem="apt">VNC protocol library dependency for wayvnc</package>
+        <package name="libdrm" version="latest" ecosystem="apt">Direct Rendering Manager library for screen capture</package>
+        <package name="wayland-protocols" version="latest" ecosystem="apt">Wayland protocol definitions</package>
+        <package name="ssh" version="latest" ecosystem="apt">SSH client for tunnel creation</package>
+      </system>
+      <notes>No Python, Node.js, or other runtime dependencies for this story. This is pure system-level infrastructure (VNC server, systemd, bash scripts).</notes>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="security">VNC server MUST bind to 127.0.0.1:5900 (localhost only). DO NOT expose port 5900 to internet. SSH tunnel provides encrypted transport.</constraint>
+    <constraint type="architecture">Requires Wayland compositor with wlr-export-dmabuf-unstable-v1 or wlr-screencopy-unstable-v1 protocol. KWin (Story 002) supports both.</constraint>
+    <constraint type="systemd">Service must run as user 'aiceo' (same as Wayland session). Requires WAYLAND_DISPLAY environment variable. Start after graphical.target.</constraint>
+    <constraint type="installation">wayvnc 0.9.1+ required for stable Wayland support. May not be in default Ubuntu 22.04 repos - check PPA or compile from source.</constraint>
+    <constraint type="dependencies">Requires libneatvnc, libdrm, wayland-protocols. Source: https://github.com/any1/wayvnc</constraint>
+    <constraint type="performance">Target: &lt;200ms end-to-end latency (VM to SSH tunnel to VNC client). Frame rate: minimum 30 FPS. p95 latency: &lt;150ms.</constraint>
+    <constraint type="project-structure">Follow ai-ceo-os/ structure. Scripts in ai-ceo-os/vnc/, helper scripts in ai-ceo-os/scripts/, systemd service files referenced from scripts.</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>wayvnc systemd service</name>
+      <kind>systemd service unit</kind>
+      <signature>[Unit] After=graphical.target, [Service] User=aiceo Environment=WAYLAND_DISPLAY ExecStart=/usr/bin/wayvnc 127.0.0.1 5900, Restart=always</signature>
+      <path>/etc/systemd/system/wayvnc.service</path>
+    </interface>
+    <interface>
+      <name>SSH tunnel helper</name>
+      <kind>bash script</kind>
+      <signature>aiceo-vnc-tunnel &lt;local-port&gt; &lt;remote-host&gt; - Creates SSH tunnel with keepalive settings</signature>
+      <path>/usr/local/bin/aiceo-vnc-tunnel</path>
+    </interface>
+    <interface>
+      <name>VNC server socket</name>
+      <kind>network socket</kind>
+      <signature>TCP 127.0.0.1:5900 (localhost only, not exposed externally)</signature>
+      <path>N/A</path>
+    </interface>
+    <interface>
+      <name>Wayland compositor protocols</name>
+      <kind>wayland protocol</kind>
+      <signature>wlr-export-dmabuf-unstable-v1 or wlr-screencopy-unstable-v1 (provided by KWin)</signature>
+      <path>N/A</path>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>Bash-based validation scripts following ai-ceo-os patterns. Each AC mapped to specific test. Tests run with set -e (fail fast). Output format: AC-N: description... ✓ PASS / ✗ FAIL. Use systemctl for service checks, ss/netstat for port checks, journalctl for log validation. Create test artifacts in /tmp. Performance tests measure latency and FPS using timestamps and VNC client metrics.</standards>
+    <locations>
+      <location>ai-ceo-os/vnc/test-vnc.sh</location>
+      <location>ai-ceo-os/vnc/VNC-GUIDE.md (manual testing documentation)</location>
+    </locations>
+    <ideas>
+      <test ac="1">
+        <description>Verify wayvnc service running on boot</description>
+        <approach>Check systemctl is-active --quiet wayvnc, verify no errors in journalctl -u wayvnc -n 50, confirm service enabled with systemctl is-enabled wayvnc</approach>
+      </test>
+      <test ac="2">
+        <description>Verify VNC server listening on localhost:5900</description>
+        <approach>Use ss -tln | grep 5900 to verify LISTEN state, confirm binding to 127.0.0.1 (not 0.0.0.0), test that external connection fails (security check)</approach>
+      </test>
+      <test ac="3">
+        <description>Test SSH tunnel helper script functionality</description>
+        <approach>Verify /usr/local/bin/aiceo-vnc-tunnel exists and is executable, test tunnel creation with mock connection, verify tunnel process remains alive for 30 seconds</approach>
+      </test>
+      <test ac="4">
+        <description>Verify desktop stream visible in VNC client</description>
+        <approach>Connect VNC client via SSH tunnel, capture screenshot from VNC stream, verify resolution matches 1920x1080, compare with direct grim screenshot for content match</approach>
+      </test>
+      <test ac="5">
+        <description>Verify mouse cursor visible and responsive</description>
+        <approach>Move mouse cursor in VNC client, verify cursor position updates in stream, measure response time (target &lt;200ms), check cursor appearance matches theme</approach>
+      </test>
+      <test ac="6">
+        <description>Measure stream latency and frame rate</description>
+        <approach>Generate screen flash events with timestamps, record in VNC client, calculate latency difference. Use VNC client FPS counter or frame timestamp analysis. Target: &lt;200ms latency, ≥30 FPS</approach>
+      </test>
+      <test type="integration">
+        <description>Verify wayvnc connects to KWin compositor (Story 002 dependency)</description>
+        <approach>Check wayvnc logs for successful compositor connection, verify WAYLAND_DISPLAY environment variable set correctly, test that wayvnc fails gracefully if compositor not running</approach>
+      </test>
+    </ideas>
+  </tests>
+</story-context>

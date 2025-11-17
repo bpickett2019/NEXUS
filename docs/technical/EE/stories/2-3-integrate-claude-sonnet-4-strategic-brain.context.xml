@@ -1,0 +1,199 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>3</storyId>
+    <title>Integrate Claude Sonnet 4 Strategic Brain</title>
+    <status>drafted</status>
+    <generatedAt>2025-11-15</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/technical/EE/stories/2-3-integrate-claude-sonnet-4-strategic-brain.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>a developer</asA>
+    <iWant>Claude Sonnet 4 API integrated as the strategic reasoning brain</iWant>
+    <soThat>AI CEO can perform McKinsey-level business analysis on text data</soThat>
+    <tasks>- Install Anthropic Python SDK and verify API key (AC: #1, #2)
+  - Add `anthropic==0.39.0` to `backend/requirements.txt`
+  - Configure `ANTHROPIC_API_KEY` in `.env` and deployment config
+  - Test API connection with simple message
+
+- Create Claude Client service layer (AC: #4, #5, #6)
+  - Create `backend/app/services/claude_client.py`
+  - Implement `ClaudeClient` class with `analyze()` method
+  - Define Pydantic schemas: `StrategyRequest`, `StrategyResponse`
+  - Configure model: `claude-sonnet-4-20250514`
+  - Set temperature: 0.7, max_tokens: 4096
+
+- Design strategic reasoning prompts (AC: #3, #7, #8)
+  - Create system prompt for business analysis role
+  - Design user prompt template for task decomposition
+  - Add structured output format (JSON with recommendations + tasks)
+  - Test with sample business scenarios from PRD
+
+- Implement token usage tracking (AC: #9)
+  - Track input/output tokens from API response
+  - Store in PostgreSQL `business_metrics` table
+  - Calculate monthly cost per agent: ($3/M × input) + ($15/M × output)
+
+- Add error handling and retry logic (AC: #10)
+  - Implement exponential backoff with tenacity
+  - Handle rate limits (5000 req/min)
+  - Handle API timeouts (>30s)
+  - Log errors with structured logging
+
+- Write integration tests (AC: #11)
+  - Test strategic analysis with e-commerce scenario
+  - Test task decomposition for collections workflow
+  - Verify JSON output format
+  - Validate token tracking accuracy</tasks>
+  </story>
+
+  <acceptanceCriteria>1. Anthropic Python SDK installed and configured
+2. API key securely stored in environment variables
+3. Strategic reasoning prompts designed for business analysis
+4. Service layer created: `backend/app/services/claude_client.py`
+5. Input validation: Business data (text only - no vision)
+6. Output format: Strategic recommendations + task prioritization (JSON)
+7. Temperature set to 0.7 for balanced reasoning
+8. Max tokens configured at 4096 for detailed analysis
+9. Token usage tracking implemented for billing
+10. Error handling with retry logic (3 attempts, exponential backoff)
+11. Integration tests passing with sample business scenarios</acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/technical/EE/PRD.md</path>
+        <title>Product Requirements Document</title>
+        <section>Layer 1: Strategic Brain (Claude Sonnet 4 API - Text Only)</section>
+        <snippet>McKinsey-level business analysis, problem identification, strategic decision-making. Input: Business data from QuickBooks, Gmail, CRM (text-only). Output: Strategic recommendations, automation priorities. Performance: 500ms latency, 40-80 tokens/sec. Cost: ~$3.83/agent/month.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Agent Orchestration Stack - Claude Sonnet 4 API</section>
+        <snippet>Strategic brain (text-only, no vision). Business analysis and prioritization with McKinsey-level insights. Conversation mode for user queries. Cost: $3/M input, $15/M output tokens (~$3.83/agent/month).</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Service Layer Pattern</section>
+        <snippet>Business logic lives in backend/app/services/ (NOT in API routes). API routes are thin controllers. Services can call other services but NEVER circular dependencies.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Error Handling Pattern</section>
+        <snippet>Use structured error handling with custom exceptions. Retry logic with tenacity: exponential backoff (3 attempts), wait_exponential(multiplier=1, min=2, max=10). Log errors with structured logging.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-002.md</path>
+        <title>Tech Spec - Epic 002</title>
+        <section>Cloud APIs - Claude Sonnet 4</section>
+        <snippet>Model: claude-sonnet-4-20250514. Pricing: $3.00/M input, $15.00/M output. Expected 100 conversations/month per agent (~10K input + 2K output tokens). Rate Limits: 5000 req/min (Enterprise tier).</snippet>
+      </doc>
+    </docs>
+    <code>
+      <!-- No existing backend code found - this is a greenfield implementation -->
+      <!-- Expected structure per architecture.md: -->
+      <!-- backend/app/services/claude_client.py - THIS STORY -->
+      <!-- backend/app/schemas/strategy.py - Pydantic models for Claude I/O -->
+      <!-- backend/app/core/config.py - Environment vars, settings -->
+    </code>
+    <dependencies>
+      <python>
+        <package name="anthropic" version="0.39.0" purpose="Anthropic Python SDK for Claude API" />
+        <package name="tenacity" version="latest" purpose="Retry logic with exponential backoff" />
+        <package name="pydantic" version="latest" purpose="Schema validation for StrategyRequest/Response" />
+      </python>
+      <node>
+        <package name="@anthropic-ai/claude-agent-sdk" version="^0.1.30" existing="true" />
+      </node>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Business logic MUST live in backend/app/services/ (NOT in API routes)</constraint>
+    <constraint>API routes are thin controllers that call services only</constraint>
+    <constraint>Use structured error handling with custom exceptions (VMProvisionError, InferenceError, etc.)</constraint>
+    <constraint>Implement retry logic with tenacity: 3 attempts, exponential backoff (multiplier=1, min=2, max=10)</constraint>
+    <constraint>All errors MUST be logged with structured logging (JSON format with context)</constraint>
+    <constraint>Service layer pattern: Services can call other services but NEVER circular dependencies</constraint>
+    <constraint>Model configuration: claude-sonnet-4-20250514, temperature=0.7, max_tokens=4096</constraint>
+    <constraint>Rate limit handling: 5000 requests/min (Enterprise tier), implement backoff on rate limit errors</constraint>
+    <constraint>Token tracking: Store input/output tokens in PostgreSQL business_metrics table for billing</constraint>
+    <constraint>API key security: ANTHROPIC_API_KEY must be in environment variables, never hardcoded</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>ClaudeClient.analyze()</name>
+      <kind>Python service method</kind>
+      <signature>async def analyze(self, request: StrategyRequest) -> StrategyResponse</signature>
+      <path>backend/app/services/claude_client.py</path>
+    </interface>
+    <interface>
+      <name>StrategyRequest</name>
+      <kind>Pydantic schema</kind>
+      <signature>Pydantic model with business_goal: str, business_context: dict fields</signature>
+      <path>backend/app/schemas/strategy.py</path>
+    </interface>
+    <interface>
+      <name>StrategyResponse</name>
+      <kind>Pydantic schema</kind>
+      <signature>Pydantic model with recommendations: list, task_breakdown: list, reasoning: str fields</signature>
+      <path>backend/app/schemas/strategy.py</path>
+    </interface>
+    <interface>
+      <name>Claude Messages API</name>
+      <kind>REST endpoint (external)</kind>
+      <signature>POST https://api.anthropic.com/v1/messages with model, max_tokens, temperature, messages</signature>
+      <path>External Anthropic API</path>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>Python testing with pytest framework. Unit tests for service logic, integration tests for API interactions. Test structure follows backend/tests/ directory with mirrors of app/ structure. Use pytest fixtures for dependency injection. Mock external API calls in unit tests, use real API in integration tests (with test API key). All tests must pass before merging.</standards>
+    <locations>
+      <location>backend/tests/services/test_claude_client.py</location>
+      <location>backend/tests/integration/test_claude_integration.py</location>
+    </locations>
+    <ideas>
+      <test id="AC-1" criterion="Anthropic Python SDK installed and configured">
+        <description>Verify anthropic package is in requirements.txt with version 0.39.0</description>
+        <testType>unit</testType>
+      </test>
+      <test id="AC-2" criterion="API key securely stored in environment variables">
+        <description>Test that ClaudeClient raises error if ANTHROPIC_API_KEY is not set. Verify key is never logged or exposed.</description>
+        <testType>unit</testType>
+      </test>
+      <test id="AC-3-AC-6" criterion="Strategic reasoning prompts and output format">
+        <description>Test ClaudeClient.analyze() with sample business data. Verify response contains recommendations list, task_breakdown list, reasoning string. Validate JSON structure matches StrategyResponse schema.</description>
+        <testType>integration</testType>
+      </test>
+      <test id="AC-4" criterion="Service layer created">
+        <description>Verify backend/app/services/claude_client.py exists with ClaudeClient class and analyze() method</description>
+        <testType>unit</testType>
+      </test>
+      <test id="AC-7-AC-8" criterion="Temperature and max_tokens configuration">
+        <description>Mock anthropic.messages.create() and verify it's called with temperature=0.7, max_tokens=4096, model=claude-sonnet-4-20250514</description>
+        <testType>unit</testType>
+      </test>
+      <test id="AC-9" criterion="Token usage tracking">
+        <description>Test that analyze() extracts input_tokens and output_tokens from API response. Verify tokens are stored in PostgreSQL business_metrics table. Validate cost calculation: ($3/M × input) + ($15/M × output)</description>
+        <testType>integration</testType>
+      </test>
+      <test id="AC-10" criterion="Error handling with retry logic">
+        <description>Mock API to return RateLimitError, APITimeoutError, APIConnectionError. Verify retry decorator attempts 3 times with exponential backoff (min=2, max=10). Verify structured logging on errors.</description>
+        <testType>unit</testType>
+      </test>
+      <test id="AC-11a" criterion="E-commerce scenario integration test">
+        <description>Test with e-commerce business data from PRD. Verify strategic analysis identifies revenue opportunities and provides actionable recommendations.</description>
+        <testType>integration</testType>
+      </test>
+      <test id="AC-11b" criterion="Collections workflow integration test">
+        <description>Test with collections scenario from Tech Spec (e.g., $47K overdue invoices). Verify task prioritization recommends highest-value accounts first.</description>
+        <testType>integration</testType>
+      </test>
+    </ideas>
+  </tests>
+</story-context>

@@ -1,0 +1,316 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>1</storyId>
+    <title>Provision Hetzner GPU Server and Install vLLM</title>
+    <status>drafted</status>
+    <generatedAt>2025-11-15</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/technical/EE/stories/2-1-provision-hetzner-gpu-server-and-install-vllm.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>developer</asA>
+    <iWant>Hetzner CCX43 GPU server provisioned with vLLM installed</iWant>
+    <soThat>I can run Qwen2.5-VL-7B inference with 200ms latency and 50 agents/GPU capacity</soThat>
+    <tasks>
+      <task id="1" ac="1">Provision Hetzner CCX43 GPU Server</task>
+      <task id="2" ac="2">Install CUDA Drivers</task>
+      <task id="3" ac="3">Install Docker and nvidia-docker</task>
+      <task id="4" ac="4">Install vLLM and Download Model</task>
+      <task id="5" ac="4">Configure vLLM Service</task>
+      <task id="6" ac="5">Test API Endpoint</task>
+      <task id="7" ac="6">Document Deployment</task>
+      <task id="8" ac="6">Verify Cost Model</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="1">
+      <title>Server Provisioned Successfully</title>
+      <conditions>
+        <condition>Hetzner CCX43 server provisioned: L40S GPU, 48GB VRAM, 8 vCPU, 64GB RAM</condition>
+        <condition>Ubuntu 22.04 LTS installed</condition>
+        <condition>Server accessible via SSH</condition>
+        <condition>Firewall configured with appropriate ports open</condition>
+        <condition>Server hostname and IP documented</condition>
+      </conditions>
+    </criterion>
+    <criterion id="2">
+      <title>CUDA Drivers Installed</title>
+      <conditions>
+        <condition>CUDA 12.1+ drivers installed and verified</condition>
+        <condition>nvidia-smi command works and shows L40S GPU</condition>
+        <condition>GPU visible to system and accessible</condition>
+        <condition>CUDA toolkit installed for development</condition>
+      </conditions>
+    </criterion>
+    <criterion id="3">
+      <title>Docker Infrastructure Ready</title>
+      <conditions>
+        <condition>Docker installed and configured</condition>
+        <condition>Docker Compose installed</condition>
+        <condition>nvidia-docker runtime configured</condition>
+        <condition>Test container can access GPU</condition>
+      </conditions>
+    </criterion>
+    <criterion id="4">
+      <title>vLLM Installed and Running</title>
+      <conditions>
+        <condition>vLLM installed via pip or Docker</condition>
+        <condition>vLLM service configured to start on boot</condition>
+        <condition>Model: Qwen/Qwen2.5-VL-7B-Instruct downloaded and loaded</condition>
+        <condition>Service running on port 8001</condition>
+        <condition>GPU memory utilization configured to 90%</condition>
+        <condition>Max concurrent requests set to 50</condition>
+        <condition>Tensor parallelism set to 1 (single GPU)</condition>
+      </conditions>
+    </criterion>
+    <criterion id="5">
+      <title>API Endpoint Validated</title>
+      <conditions>
+        <condition>HTTP endpoint accessible at http://gpu-server:8001/v1/chat/completions</condition>
+        <condition>Health check endpoint responds correctly</condition>
+        <condition>Can send test vision request and receive response</condition>
+        <condition>Response time less than 200ms for single image inference</condition>
+        <condition>API follows OpenAI-compatible format</condition>
+      </conditions>
+    </criterion>
+    <criterion id="6">
+      <title>Cost Optimization Verified</title>
+      <conditions>
+        <condition>Server costs $190/month (verified from Hetzner pricing)</condition>
+        <condition>Capacity: 50 concurrent agents</condition>
+        <condition>Cost per agent: $3.80/month ($190 ÷ 50)</condition>
+        <condition>Auto-shutdown not configured (24/7 availability for production)</condition>
+      </conditions>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-002.md</path>
+        <title>Epic 2 Technical Specification: Self-Hosted AI Inference Layer</title>
+        <section>Infrastructure Requirements (Lines 283-363)</section>
+        <snippet>Hetzner CCX43 GPU Server: L40S GPU (48GB VRAM), 8 vCPU, 64GB RAM. Software stack: Ubuntu 22.04, CUDA 12.1+, vLLM 0.6.0, Qwen2.5-VL-7B model. Cost: €175/month supports 50 agents at 90% GPU utilization.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-002.md</path>
+        <title>Epic 2 Technical Specification</title>
+        <section>Deployment Strategy - Phase 1 (Lines 685-754)</section>
+        <snippet>Day 1-2: GPU Server provisioning and vLLM deployment. Provision Hetzner CCX43, install CUDA drivers, configure vLLM with Qwen2.5-VL-7B. Target: 200ms latency, 50 concurrent agents per GPU.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-002.md</path>
+        <title>Epic 2 Technical Specification</title>
+        <section>Performance Requirements (Lines 473-527)</section>
+        <snippet>Vision Pipeline: 220ms p95 latency (OmniParser 10ms + Qwen 200ms). Throughput: 5000 requests/minute per GPU server. Scaling plan for 0-500+ agents with horizontal GPU server addition.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/epics/tech-spec-epic-002.md</path>
+        <title>Epic 2 Technical Specification</title>
+        <section>Cost Model (Lines 529-597)</section>
+        <snippet>Per-agent cost breakdown: $3.80 GPU inference + $0.86 CPU orchestration + $3.83 Claude API = $12.18/agent/month. 75% cost reduction vs previous architecture.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/TECH_STACK.md</path>
+        <title>Technical Stack Documentation</title>
+        <section>vLLM Deployment Pattern (Lines 347-377)</section>
+        <snippet>Self-hosted vLLM on Hetzner for Qwen2.5-VL-7B inference. Two-stage vision pipeline: OmniParser (CPU) for fast UI parsing, Qwen (GPU) for action prediction. Integration with LangGraph orchestration.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>Architecture Decision Document</title>
+        <section>Two-Stage Vision Pipeline (Lines 878-919)</section>
+        <snippet>OmniParser (CPU, 10ms) extracts UI elements, Qwen2.5-VL-7B (GPU, 200ms) predicts actions. Cost per action: $0.02, 75% cheaper than alternatives. Deployed on separate CPU/GPU servers for optimal resource utilization.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/architecture.md</path>
+        <title>Architecture Decision Document</title>
+        <section>AI Inference Infrastructure (Lines 1047-1092)</section>
+        <snippet>MVP infrastructure: vLLM on Hetzner CCX43 with L40S GPU. Server specs and cost breakdown documented. Optimization path for Month 6+ includes multi-GPU scaling and model quantization.</snippet>
+      </doc>
+      <doc>
+        <path>docs/technical/EE/PRD.md</path>
+        <title>Product Requirements Document</title>
+        <section>3-Layer Intelligence Architecture (Lines 125-230)</section>
+        <snippet>Layer 2: Vision & Execution with Qwen2.5-VL-7B and OmniParser. Deployment on Hetzner L40S GPUs with vLLM configured for 50 agents per GPU. OpenAI-compatible API endpoints.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <note>This is a greenfield deployment story - no existing vLLM code. Related infrastructure exists for Hetzner provisioning and AI CEO OS deployment.</note>
+
+      <artifact>
+        <path>scripts/deploy-aiceo-snapshot.sh</path>
+        <kind>deployment-script</kind>
+        <symbol>create_snapshot_and_deploy</symbol>
+        <lines>1-150</lines>
+        <reason>Working Hetzner deployment script - can be referenced for API authentication patterns and server provisioning workflows. Shows how to use Hetzner Cloud API for creating servers.</reason>
+      </artifact>
+
+      <artifact>
+        <path>scripts/deploy-hipaa-ami.py</path>
+        <kind>deployment-script</kind>
+        <symbol>deploy_ami_to_aws</symbol>
+        <lines>1-200</lines>
+        <reason>Multi-cloud deployment pattern - demonstrates infrastructure provisioning automation that could be adapted for GPU server monitoring and lifecycle management.</reason>
+      </artifact>
+
+      <artifact>
+        <path>scripts/cloud-init-customize.sh</path>
+        <kind>configuration</kind>
+        <symbol>N/A</symbol>
+        <lines>1-80</lines>
+        <reason>Cloud-init customization pattern used in AI CEO OS deployment. Could be adapted for vLLM service initialization and GPU driver setup automation.</reason>
+      </artifact>
+
+      <new-code-required>
+        <item priority="critical">vLLM systemd service file (/etc/systemd/system/vllm-qwen.service) - Must be created during Task 5</item>
+        <item priority="critical">CUDA installation script - To be executed during Task 2</item>
+        <item priority="critical">nvidia-docker setup script - To be executed during Task 3</item>
+        <item priority="high">vLLM API test client - For Task 6 endpoint validation</item>
+        <item priority="high">Deployment documentation (docs/deployment/vllm-hetzner.md) - Created in Task 7</item>
+        <item priority="medium">Health check monitoring script - For production readiness</item>
+      </new-code-required>
+    </code>
+    <dependencies>
+      <note>This is an infrastructure/deployment story. Primary dependencies are system-level packages installed on the GPU server, not application dependencies.</note>
+
+      <system-packages ecosystem="ubuntu-apt">
+        <package name="nvidia-driver-545" version="545+" purpose="NVIDIA GPU drivers for L40S GPU access" />
+        <package name="cuda-12-1" version="12.1+" purpose="CUDA toolkit for GPU compute operations" />
+        <package name="docker-ce" version="latest" purpose="Container runtime for optional Docker-based deployment" />
+        <package name="docker-compose-plugin" version="latest" purpose="Docker Compose for multi-container orchestration" />
+        <package name="nvidia-docker2" version="latest" purpose="NVIDIA Container Toolkit for GPU access in containers" />
+        <package name="python3.10" version="3.10+" purpose="Python runtime for vLLM" />
+        <package name="python3-pip" version="latest" purpose="Python package manager" />
+      </system-packages>
+
+      <python-packages ecosystem="pip">
+        <package name="vllm" version="0.6.0" purpose="Vision language model serving with PagedAttention - CRITICAL VERSION LOCK" />
+        <package name="torch" version="2.5.0" purpose="PyTorch deep learning framework - required by vLLM" />
+        <package name="transformers" version="4.46.0" purpose="Hugging Face transformers library - for model loading" />
+        <package name="pillow" version="latest" purpose="Python imaging library - for image processing" />
+      </python-packages>
+
+      <models ecosystem="huggingface">
+        <model name="Qwen/Qwen2.5-VL-7B-Instruct" size="~14GB" purpose="Vision-language model for UI understanding and action prediction" />
+      </models>
+
+      <infrastructure ecosystem="hetzner-cloud">
+        <resource type="compute" name="CCX43" specs="L40S GPU, 48GB VRAM, 8 vCPU, 64GB RAM" cost="$190/month" />
+      </infrastructure>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint category="infrastructure">
+      <title>Hetzner CCX43 Server Specifications</title>
+      <description>Must use Hetzner CCX43 instance type with L40S GPU (48GB VRAM), 8 vCPU, 64GB RAM. No substitutions - cost model and performance targets depend on these exact specs.</description>
+    </constraint>
+    <constraint category="infrastructure">
+      <title>Ubuntu 22.04 LTS Required</title>
+      <description>Operating system must be Ubuntu 22.04 LTS for CUDA 12.1+ compatibility and vLLM support. Other Ubuntu versions or distributions not supported.</description>
+    </constraint>
+    <constraint category="software">
+      <title>CUDA 12.1+ Requirement</title>
+      <description>CUDA drivers version 12.1 or higher required for vLLM 0.6.0 compatibility. Earlier CUDA versions will cause runtime errors.</description>
+    </constraint>
+    <constraint category="software">
+      <title>vLLM Version Lock</title>
+      <description>Must use vLLM 0.6.0 specifically. Version specified in epic tech spec for stability and PagedAttention support.</description>
+    </constraint>
+    <constraint category="performance">
+      <title>GPU Memory Utilization</title>
+      <description>Configure GPU memory utilization at 90% (--gpu-memory-utilization 0.90) to maximize throughput while preventing OOM errors. Do not exceed 95%.</description>
+    </constraint>
+    <constraint category="performance">
+      <title>Concurrent Request Limit</title>
+      <description>Max concurrent requests set to 50 (--max-num-seqs 50) to match capacity planning and cost model. Exceeding this may degrade latency below 200ms target.</description>
+    </constraint>
+    <constraint category="networking">
+      <title>Port 8001 Dedicated to vLLM</title>
+      <description>vLLM service must run on port 8001. This port is reserved for vision inference in the architecture and must not conflict with other services.</description>
+    </constraint>
+    <constraint category="networking">
+      <title>Firewall Restrictions</title>
+      <description>Port 8001 accessible only from backend servers (private network). SSH port 22 restricted to trusted IPs. All other inbound traffic blocked for security.</description>
+    </constraint>
+    <constraint category="deployment">
+      <title>Model Specification</title>
+      <description>Must use Qwen/Qwen2.5-VL-7B-Instruct model exactly as specified. Other Qwen variants or vision models not tested and may not meet latency/accuracy requirements.</description>
+    </constraint>
+    <constraint category="deployment">
+      <title>Service Auto-Start Requirement</title>
+      <description>vLLM service must be configured to start automatically on boot using systemd. 24/7 availability required for production agent operations.</description>
+    </constraint>
+    <constraint category="testing">
+      <title>200ms Latency Target</title>
+      <description>API response time must be validated at less than 200ms p95 for single image inference. This is a hard requirement from Epic 2 acceptance criteria.</description>
+    </constraint>
+    <constraint category="cost">
+      <title>Cost Verification Required</title>
+      <description>Must verify actual Hetzner CCX43 pricing is $190/month as documented in cost model. Any variance affects per-agent cost calculations and ROI projections.</description>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>vLLM OpenAI-Compatible Chat Completions API</name>
+      <kind>REST endpoint</kind>
+      <signature>POST http://gpu-server:8001/v1/chat/completions</signature>
+      <description>Primary inference endpoint. Accepts OpenAI-format requests with vision messages (image_url + text). Returns structured completions with model predictions. Must support base64-encoded images and maintain less than 200ms latency.</description>
+      <path>N/A (to be created)</path>
+    </interface>
+    <interface>
+      <name>vLLM Health Check Endpoint</name>
+      <kind>REST endpoint</kind>
+      <signature>GET http://gpu-server:8001/health</signature>
+      <description>Service health monitoring endpoint. Returns 200 OK when vLLM is running and model is loaded. Used by orchestration layer for readiness checks.</description>
+      <path>N/A (to be created)</path>
+    </interface>
+    <interface>
+      <name>systemd vLLM Service</name>
+      <kind>systemd unit</kind>
+      <signature>systemctl start/stop/status vllm-qwen</signature>
+      <description>Service definition for vLLM server. Must include proper startup command with all configuration parameters, auto-restart on failure, and logging to journald.</description>
+      <path>To be created: /etc/systemd/system/vllm-qwen.service</path>
+    </interface>
+    <interface>
+      <name>NVIDIA GPU Access</name>
+      <kind>hardware interface</kind>
+      <signature>nvidia-smi, CUDA runtime</signature>
+      <description>GPU access through NVIDIA drivers and CUDA toolkit. Required for vLLM to detect and utilize L40S GPU. Verify with nvidia-smi command showing GPU details.</description>
+      <path>System-level (CUDA drivers)</path>
+    </interface>
+    <interface>
+      <name>Docker GPU Runtime</name>
+      <kind>container runtime</kind>
+      <signature>docker run --gpus all</signature>
+      <description>nvidia-docker runtime for GPU access in containers. Enables Docker containers to use NVIDIA GPUs. Required if deploying vLLM via Docker instead of native pip installation.</description>
+      <path>System-level (nvidia-docker2)</path>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>This is an infrastructure deployment story requiring manual validation and operational testing rather than automated unit tests. Testing focuses on: (1) System verification - GPU drivers, CUDA toolkit, Docker runtime using nvidia-smi and docker commands; (2) Service validation - vLLM API endpoints using curl and HTTP clients; (3) Performance benchmarking - latency measurements with actual vision inference requests; (4) Integration testing - end-to-end API calls with base64-encoded images to verify OpenAI compatibility. All tests executed manually on the provisioned server with results documented in deployment guide.</standards>
+
+    <locations>
+      <location>Manual tests executed on GPU server via SSH</location>
+      <location>curl commands for API endpoint validation</location>
+      <location>nvidia-smi for GPU driver verification</location>
+      <location>systemctl for service status checks</location>
+      <location>Performance measurements using time/response headers</location>
+    </locations>
+
+    <ideas>
+      <idea ac="1">Verify server provisioning: SSH connection test, check hardware specs (lscpu, nvidia-smi), confirm Ubuntu 22.04 (lsb_release -a), test firewall rules (ufw status)</idea>
+      <idea ac="2">Validate CUDA installation: Run nvidia-smi to confirm L40S GPU detection, verify CUDA version (nvcc --version), test GPU access with simple CUDA program or nvidia-smi -L</idea>
+      <idea ac="3">Test Docker GPU runtime: Run nvidia/cuda container with --gpus all flag, verify GPU visible inside container, check nvidia-docker2 configuration in /etc/docker/daemon.json</idea>
+      <idea ac="4">Verify vLLM service: Check systemd status (systemctl status vllm-qwen), monitor logs (journalctl -u vllm-qwen -f), confirm port 8001 listening (netstat -tulpn | grep 8001), verify model loaded successfully in logs</idea>
+      <idea ac="5">API endpoint validation: Test health endpoint (curl http://localhost:8001/health), send test vision request with sample image, measure response time with curl -w time_total, verify OpenAI-format JSON response structure, run 10 concurrent requests to test capacity</idea>
+      <idea ac="6">Cost verification: Confirm Hetzner CCX43 pricing in Cloud Console, calculate per-agent cost ($190 ÷ 50 = $3.80), document in deployment guide, compare to Modal/serverless alternatives for ROI confirmation</idea>
+      <idea ac="all">Performance baseline: Run latency benchmark with 1, 10, 25, 50 concurrent requests; monitor GPU utilization during load (nvidia-smi dmon); verify p95 latency stays under 200ms; test with various image sizes and complexity levels</idea>
+    </ideas>
+  </tests>
+</story-context>

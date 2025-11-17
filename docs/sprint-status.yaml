@@ -1,0 +1,126 @@
+# generated: 2025-11-14
+# project: AI CEO
+# project_key: AI CEO
+# tracking_system: file-system
+# story_location: {project-root}/docs/stories
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic exists in epic file but not contexted
+#   - contexted: Epic tech context created (required before drafting stories)
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - drafted: Story file created in stories folder
+#   - ready-for-dev: Draft approved and story context created
+#   - in-progress: Developer actively working on implementation
+#   - review: Under SM review (via review-story workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - completed: Retrospective has been done
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epics should be 'contexted' before stories can be 'drafted'
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically drafts next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', SM reviews, then Dev moves to 'done'
+
+generated: 2025-11-15
+project: AI CEO
+project_key: AI CEO
+tracking_system: file-system
+story_location: "{project-root}/docs/stories"
+
+development_status:
+  epic-1: contexted
+  1-1-initialize-fastapi-0-121-1-backend-project: done
+  1-2-implement-complete-postgresql-18-database-schema: done
+  1-3-configure-development-environment-with-docker-compose: done
+  1-4-set-up-project-structure-and-code-organization: done
+  1-5-implement-structured-logging-and-monitoring: done
+  1-6-implement-error-handling-and-retry-logic: done
+  1-6-vm-image-packaging: done
+  epic-1-retrospective: optional
+
+  epic-2: contexted
+  2-1-provision-hetzner-gpu-server-and-install-vllm: ready-for-dev
+  2-2-deploy-omniparser-cpu-service: ready-for-dev
+  2-3-integrate-claude-sonnet-4-strategic-brain: ready-for-dev
+  2-4-set-up-pinecone-collective-intelligence-database: ready-for-dev
+  2-5-build-langgraph-orchestration-layer: backlog
+  2-6-build-two-stage-vision-pipeline-omniparser-qwen: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-set-up-ubuntu-22-04-base-system: backlog
+  3-2-install-and-configure-kwin-wayland-desktop: backlog
+  3-3-install-ydotool-for-input-injection: backlog
+  3-4-install-grim-slurp-for-screenshot-capture: backlog
+  3-5-install-and-configure-wayvnc-0-9-1-vnc-server: backlog
+  3-6-configure-flatpak-repository-for-universal-app-support: backlog
+  3-7-create-ai-ceo-os-build-script: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-install-and-configure-hetzner-cloud-sdk-hcloud-2-11-0: backlog
+  4-2-install-and-configure-aws-ec2-sdk-boto3-1-40-70: backlog
+  4-3-implement-vmorchestrator-multi-cloud-abstraction: backlog
+  4-4-deploy-vm-agent-to-ai-ceo-os-vms: backlog
+  4-5-implement-fastapi-vnc-proxy-with-jwt-authentication: backlog
+  4-6-implement-vm-lifecycle-management: backlog
+  4-7-configure-vnc-security-and-rate-limiting: backlog
+  epic-4-retrospective: optional
+
+  epic-5: backlog
+  5-1-set-up-pinecone-serverless-index: backlog
+  5-2-build-pineconeclient-service-abstraction: backlog
+  5-3-implement-workflow-vector-embeddings: backlog
+  5-4-build-rag-retrieval-system: backlog
+  5-5-implement-workflow-success-tracking: backlog
+  5-6-create-pattern-discovery-system: backlog
+  epic-5-retrospective: optional
+
+  epic-6: backlog
+  6-1-install-langgraph-0-2-65-and-set-up-coordinator-service: backlog
+  6-2-implement-hybrid-langgraph-pattern-central-local: backlog
+  6-3-create-task-decomposer-node-with-claude-sonnet-4: backlog
+  6-4-implement-pinecone-pattern-matcher-node: backlog
+  6-5-build-vision-pipeline-node: backlog
+  6-6-implement-execution-node-with-vm-agent-rpc: backlog
+  6-7-build-agent-coordinator-graph: backlog
+  epic-6-retrospective: optional
+
+  epic-7: backlog
+  7-1-install-and-configure-nextauth-js-5-0-0-beta-25: backlog
+  7-2-implement-jwt-token-verification-in-fastapi: backlog
+  7-3-implement-role-based-access-control-rbac: backlog
+  7-4-secure-vnc-streaming-with-localhost-only-wayvnc: backlog
+  7-5-implement-audit-logging-for-compliance: backlog
+  7-6-implement-gdpr-compliance-features: backlog
+  7-7-configure-hipaa-compliance-for-healthcare-customers: backlog
+  epic-7-retrospective: optional
+
+  epic-8: backlog
+  8-1-create-desktoppattern-blueprint-in-port-io: backlog
+  8-2-implement-pattern-query-before-task-execution: backlog
+  8-3-implement-pattern-contribution-after-success: backlog
+  8-4-implement-pattern-success-rate-updates: backlog
+  8-5-build-pattern-analytics-dashboard: backlog
+  8-6-implement-pattern-opt-out-for-privacy: backlog
+  epic-8-retrospective: optional
+
+  epic-9: backlog
+  9-1-initialize-next-js-15-1-0-frontend-with-app-router: backlog
+  9-2-install-and-configure-react-query-5-62-8: backlog
+  9-3-create-money-metrics-dashboard-component: backlog
+  9-4-integrate-novnc-1-1-6-for-live-agent-streaming: backlog
+  9-5-create-agent-status-card-component: backlog
+  9-6-implement-real-time-websocket-integration: backlog
+  9-7-build-dashboard-layout-with-sidebar-navigation: backlog
+  9-8-implement-authentication-pages-login-signup: backlog
+  9-9-add-dashboard-charts-and-visualizations: backlog
+  epic-9-retrospective: optional
